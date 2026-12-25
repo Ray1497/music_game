@@ -340,7 +340,7 @@
       <div id="cloudBadge"></div>
       <p class="hint">
         電腦：<b>D / F / J / K</b> 或滑鼠點擊　手機：點擊或<b>上滑(黃鍵)</b><br>
-        內建 <b>14 首曲譜</b>（含 Never Gonna Give You Up 全難度）· 動態打點 · 同步譜面
+        內建 <b>14 首曲譜</b>（含 Never Gonna Give You Up 原曲支援）· 動態打點 · 同步譜面
       </p>
 
       <div class="tab-bar">
@@ -561,7 +561,7 @@
     speedSlider.addEventListener('input', () => { noteSpeed = Number(speedSlider.value); document.getElementById('speedVal').textContent = `${noteSpeed.toFixed(1)}×`; localStorage.setItem('rhythm_speed', noteSpeed); });
     offsetSlider.addEventListener('input', () => { judgeOffsetMs = Number(offsetSlider.value); document.getElementById('offsetVal').textContent = `${judgeOffsetMs}ms`; localStorage.setItem('rhythm_offset', judgeOffsetMs); });
 
-    // 內建 14 首曲目（含 Never Gonna Give You Up 四種難度）
+    // 內建 14 首曲目（含 Never Gonna Give You Up 四種難度 + 外部 audio/nggyu.mp3）
     const SONGS = [
       { id: 'neon_dawn', title: 'Neon Dawn', diff: 'EASY', diffCls: '', bpm: 108, duration: 46, pattern: 'easy', notes: [261.6, 329.6, 392.0, 493.9] },
       { id: 'starlight_cruise', title: 'Starlight Cruise', diff: 'EASY', diffCls: '', bpm: 116, duration: 48, pattern: 'easy', notes: [293.7, 370.0, 440.0, 587.3] },
@@ -573,13 +573,22 @@
       { id: 'hyper_nova', title: 'Hyper Nova', diff: 'HARD', diffCls: 'hard', bpm: 162, duration: 58, pattern: 'hard', notes: [277.2, 349.2, 415.3, 554.4] },
       { id: 'crimson_protocol', title: 'Crimson Protocol', diff: 'HARD', diffCls: 'hard', bpm: 170, duration: 58, pattern: 'hard', notes: [311.1, 370.0, 466.2, 622.3] },
       { id: 'zero_singularity', title: 'Zero Singularity', diff: 'MASTER', diffCls: 'master', bpm: 184, duration: 60, pattern: 'master', notes: [392.0, 466.2, 587.3, 784.0] },
-      { id: 'nggyu_easy', title: 'Never Gonna Give You Up', diff: 'EASY', diffCls: '', bpm: 113, duration: 60, pattern: 'easy', notes: [233.1, 293.7, 349.2, 466.2] },
-      { id: 'nggyu_normal', title: 'Never Gonna Give You Up', diff: 'NORMAL', diffCls: 'normal', bpm: 113, duration: 60, pattern: 'normal', notes: [233.1, 293.7, 349.2, 466.2] },
-      { id: 'nggyu_hard', title: 'Never Gonna Give You Up', diff: 'HARD', diffCls: 'hard', bpm: 113, duration: 60, pattern: 'hard', notes: [233.1, 293.7, 349.2, 466.2] },
-      { id: 'nggyu_master', title: 'Never Gonna Give You Up', diff: 'MASTER', diffCls: 'master', bpm: 113, duration: 60, pattern: 'master', notes: [233.1, 293.7, 349.2, 466.2] }
+      { id: 'nggyu_easy', title: 'Never Gonna Give You Up', diff: 'EASY', diffCls: '', bpm: 113, duration: 212, pattern: 'easy', notes: [233.1, 293.7, 349.2, 466.2], audio: 'audio/nggyu.mp3' },
+      { id: 'nggyu_normal', title: 'Never Gonna Give You Up', diff: 'NORMAL', diffCls: 'normal', bpm: 113, duration: 212, pattern: 'normal', notes: [233.1, 293.7, 349.2, 466.2], audio: 'audio/nggyu.mp3' },
+      { id: 'nggyu_hard', title: 'Never Gonna Give You Up', diff: 'HARD', diffCls: 'hard', bpm: 113, duration: 212, pattern: 'hard', notes: [233.1, 293.7, 349.2, 466.2], audio: 'audio/nggyu.mp3' },
+      { id: 'nggyu_master', title: 'Never Gonna Give You Up', diff: 'MASTER', diffCls: 'master', bpm: 113, duration: 212, pattern: 'master', notes: [233.1, 293.7, 349.2, 466.2], audio: 'audio/nggyu.mp3' }
     ];
     let selectedSong = SONGS[0];
     let customAudioBuffer = null, customAudioSource = null;
+    let trackAudio = null;
+
+    function stopTrackAudio() {
+      if (trackAudio) {
+        trackAudio.pause();
+        trackAudio.currentTime = 0;
+        trackAudio = null;
+      }
+    }
 
     function upsertCustomSong(meta) {
       if (!meta || !meta.id || !meta.isCustom) return null;
@@ -603,7 +612,7 @@
       document.getElementById('songList').innerHTML = SONGS.map(s => `
         <div class="song-card ${s.id === selectedSong.id ? 'active' : ''}" data-id="${s.id}">
           <div>
-            <div class="song-title">${s.title}</div>
+            <div class="song-title">${s.title}${s.audio ? ' 🎵' : ''}</div>
             <div class="song-meta">BPM ${s.bpm} · 約 ${Math.round(s.duration)} 秒</div>
           </div>
           <span class="diff-badge ${s.diffCls}">${s.diff}</span>
@@ -631,7 +640,6 @@
     }
     renderSongList();
 
-    // 智慧動態 RMS 能量自動打點
     document.getElementById('audioFileInput').addEventListener('change', async e => {
       const file = e.target.files[0]; if (!file) return;
       const st = document.getElementById('customSongStatus'); st.textContent = '解析音檔中...';
@@ -721,7 +729,6 @@
     }
     loadHubLeaderboard(selectedSong);
 
-    // 譜面生成器（嚴格對齊拍點網格：1拍 / 0.5拍 / 0.25拍）
     function generateChart(song) {
       let raw = [];
       if (song.isCustom && song.customChart && song.customChart.length > 0) {
@@ -784,7 +791,7 @@
     let beatPulse = 0;
     function playBeatSound(isKick, freq) {
       beatPulse = 1.0;
-      if (selectedSong.isCustom && customAudioBuffer) return;
+      if ((selectedSong.isCustom && customAudioBuffer) || selectedSong.audio) return;
       const ctx = getAudio(), now = ctx.currentTime;
       const osc = ctx.createOscillator(), gain = ctx.createGain();
       osc.type = isKick ? 'sine' : 'triangle';
@@ -935,7 +942,7 @@
     canvas.addEventListener('touchend', endTouches); canvas.addEventListener('touchcancel', endTouches);
 
     function startSong(mp = false) {
-      isMp = mp; stopCustomAudio(); getAudio();
+      isMp = mp; stopCustomAudio(); stopTrackAudio(); getAudio();
       chart = generateChart(selectedSong);
       score = 0; combo = 0; maxCombo = 0; hp = 100; lastBeatIdx = -1;
       feverActive = false; feverTimer = 0; particles.length = 0; ripples.length = 0;
@@ -960,6 +967,10 @@
       startAudioT = getAudio().currentTime;
       if (selectedSong.isCustom && customAudioBuffer) {
         const src = getAudio().createBufferSource(); src.buffer = customAudioBuffer; src.connect(getAudio().destination); src.start(startAudioT); customAudioSource = src;
+      } else if (selectedSong.audio) {
+        trackAudio = new Audio(selectedSong.audio);
+        trackAudio.volume = 0.85;
+        trackAudio.play().catch(() => {});
       }
       lastFrameTime = performance.now(); isPlaying = true;
     }
@@ -979,7 +990,7 @@
     }
 
     async function finishSong(failed = false) {
-      isPlaying = false; stopCustomAudio();
+      isPlaying = false; stopCustomAudio(); stopTrackAudio();
       document.getElementById('hud').style.display = 'none';
       const total = chart.length || 1;
       const acc = Math.min(100, (((counts.perfect + counts.great * 0.78 + counts.good * 0.55 + counts.bad * 0.25) / total) * 100)).toFixed(1);
@@ -1029,7 +1040,7 @@
     document.getElementById('startSoloBtn').addEventListener('click', () => startSong(false));
     document.getElementById('retryBtn').addEventListener('click', () => { document.getElementById('resultModal').style.display = 'none'; if (isMp) { Object.values(playersState).forEach(p => { p.ready = false; }); syncReadyBtn(); renderRoomPlayers(); document.getElementById('lobby').style.display = 'flex'; } else startSong(false); });
     document.getElementById('backLobbyBtn').addEventListener('click', () => { document.getElementById('resultModal').style.display = 'none'; if (isMp) { Object.values(playersState).forEach(p => { p.ready = false; }); syncReadyBtn(); renderRoomPlayers(); } document.getElementById('lobby').style.display = 'flex'; });
-    document.getElementById('exitPlayBtn').addEventListener('click', () => { isPlaying = false; stopCustomAudio(); document.getElementById('hud').style.display = 'none'; document.getElementById('lobby').style.display = 'flex'; });
+    document.getElementById('exitPlayBtn').addEventListener('click', () => { isPlaying = false; stopCustomAudio(); stopTrackAudio(); document.getElementById('hud').style.display = 'none'; document.getElementById('lobby').style.display = 'flex'; });
 
     function spinRoulette(candidates, winnerIdx, onDone) {
       const modal = document.getElementById('rouletteModal'), rCanvas = document.getElementById('rouletteCanvas'), rCtx = rCanvas.getContext('2d');
@@ -1061,7 +1072,7 @@
         rCtx.beginPath(); rCtx.arc(0, 0, 24, 0, Math.PI * 2); rCtx.fillStyle = '#060913'; rCtx.fill(); rCtx.strokeStyle = '#ffeb3b'; rCtx.lineWidth = 3; rCtx.stroke();
         rCtx.restore();
         if (t < 1) requestAnimationFrame(frame);
-        else { const w = candidates[winnerIdx]; statusEl.textContent = '🎉 抽選結果！'; resEl.textContent = `${w.name} 選的「${getSongTitleById(s.songId)}」`; setTimeout(onDone, 1400); }
+        else { const w = candidates[winnerIdx]; statusEl.textContent = '🎉 抽選結果！'; resEl.textContent = `${w.name} 選的「${getSongTitleById(w.songId)}」`; setTimeout(onDone, 1400); }
       }
       requestAnimationFrame(frame);
     }
