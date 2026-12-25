@@ -689,36 +689,53 @@
     }
     loadHubLeaderboard(selectedSong);
 
-    // 譜面生成器（支援 master）
+    // 譜面生成器（嚴格對齊拍點網格：1拍 / 0.5拍 / 0.25拍）
     function generateChart(song) {
       let raw = [];
       if (song.isCustom && song.customChart && song.customChart.length > 0) {
         raw = song.customChart.map(n => ({ ...n }));
       } else {
         const beat = 60 / song.bpm;
-        let t = 2.0, step = 0;
-        while (t < song.duration - 2.2) {
+        let beatPos = 4; // 從第 4 拍準時開始（與節拍器 100% 同步）
+        let step = 0;
+        const maxBeat = Math.floor((song.duration - 2.0) / beat);
+        while (beatPos < maxBeat) {
+          const t = beatPos * beat;
           const lane = (step * 3 + Math.floor(Math.sin(step * 1.3) * 2 + 2)) % 4;
           if (song.pattern === 'easy') {
-            if (step % 8 === 7) raw.push({ time: t, lane, type: 'hold', dur: beat * 1.2 });
+            if (step % 8 === 7) raw.push({ time: t, lane, type: 'hold', dur: beat * 1.0 });
             else raw.push({ time: t, lane, type: step % 4 === 3 ? 'flick' : 'tap', dur: 0 });
-            t += beat;
+            beatPos += 1; // 四分音符（每拍 1 顆）
           } else if (song.pattern === 'normal') {
-            if (step % 10 === 8) raw.push({ time: t, lane, type: 'hold', dur: beat * 1.5 });
-            else raw.push({ time: t, lane, type: step % 5 === 4 ? 'flick' : 'tap', dur: 0 });
-            if (step % 6 === 0) raw.push({ time: t, lane: (lane + 2) % 4, type: 'tap', dur: 0 });
-            t += beat * 0.85;
+            if (step % 8 === 6) {
+              raw.push({ time: t, lane, type: 'hold', dur: beat * 1.0 });
+              beatPos += 1;
+            } else {
+              raw.push({ time: t, lane, type: step % 4 === 3 ? 'flick' : 'tap', dur: 0 });
+              if (step % 6 === 0) raw.push({ time: t, lane: (lane + 2) % 4, type: 'tap', dur: 0 });
+              beatPos += (step % 4 === 1 || step % 4 === 2) ? 0.5 : 1; // 混合四分與八分音符
+            }
           } else if (song.pattern === 'hard') {
-            if (step % 5 === 0) { raw.push({ time: t, lane, type: 'tap', dur: 0 }); raw.push({ time: t, lane: (lane + 2) % 4, type: 'flick', dur: 0 }); }
-            else if (step % 8 === 4) raw.push({ time: t, lane, type: 'hold', dur: beat });
-            else raw.push({ time: t, lane, type: step % 3 === 0 ? 'flick' : 'tap', dur: 0 });
-            t += beat * 0.55;
+            if (step % 8 === 0) {
+              raw.push({ time: t, lane, type: 'tap', dur: 0 });
+              raw.push({ time: t, lane: (lane + 2) % 4, type: 'flick', dur: 0 });
+            } else if (step % 8 === 4) {
+              raw.push({ time: t, lane, type: 'hold', dur: beat * 1.0 });
+            } else {
+              raw.push({ time: t, lane, type: step % 4 === 3 ? 'flick' : 'tap', dur: 0 });
+            }
+            beatPos += 0.5; // 八分音符（每拍 2 顆）
           } else {
             // MASTER
-            if (step % 4 === 0) { raw.push({ time: t, lane, type: 'flick', dur: 0 }); raw.push({ time: t, lane: (lane + 1) % 4, type: 'tap', dur: 0 }); }
-            else if (step % 7 === 3) raw.push({ time: t, lane, type: 'hold', dur: beat * 0.8 });
-            else raw.push({ time: t, lane, type: step % 2 === 0 ? 'tap' : 'flick', dur: 0 });
-            t += beat * 0.45;
+            if (step % 8 === 0) {
+              raw.push({ time: t, lane, type: 'flick', dur: 0 });
+              raw.push({ time: t, lane: (lane + 1) % 4, type: 'tap', dur: 0 });
+            } else if (step % 8 === 4) {
+              raw.push({ time: t, lane, type: 'hold', dur: beat * 0.5 });
+            } else {
+              raw.push({ time: t, lane, type: step % 4 === 3 ? 'flick' : 'tap', dur: 0 });
+            }
+            beatPos += (step % 4 === 2 || step % 4 === 3) ? 0.25 : 0.5; // 八分與十六分音符交替
           }
           step++;
         }
@@ -1211,10 +1228,12 @@
 
       if (feverActive) { feverTimer -= dtFrame; if (feverTimer <= 0) { feverActive = false; document.getElementById('feverBadge').style.display = 'none'; } }
 
-      const nowT = getAudio().currentTime - startAudioT - (judgeOffsetMs / 1000);
-      document.getElementById('progressBar').style.width = `${Math.min(100, (Math.max(0, nowT) / selectedSong.duration) * 100)}%`;
+      const songT = getAudio().currentTime - startAudioT;
+      const nowT = songT - (judgeOffsetMs / 1000);
+      document.getElementById('progressBar').style.width = `${Math.min(100, (Math.max(0, songT) / selectedSong.duration) * 100)}%`;
 
-      const beatIdx = Math.floor(nowT / (60 / selectedSong.bpm));
+      const beatDur = 60 / selectedSong.bpm;
+      const beatIdx = Math.floor((songT + 0.015) / beatDur);
       if (beatIdx >= 0 && beatIdx !== lastBeatIdx) { lastBeatIdx = beatIdx; playBeatSound(beatIdx % 2 === 0, selectedSong.notes[beatIdx % 4]); }
 
       const { topY, judgeY, bottomW, topW, cx } = getTrackGeom();
