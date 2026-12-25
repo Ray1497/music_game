@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>霓虹節拍 SEKAI — 雲端音樂遊戲</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    body {
+      background: #060913; color: #fff; overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      touch-action: none;
+    }
+
+    /* 左上角回到總站按鈕 */
+    #backToHubBtn {
+      position: fixed; top: 14px; left: 16px; z-index: 40;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 14px; background: rgba(15, 23, 42, 0.88);
+      color: #00ffff; border: 1px solid rgba(0, 255, 255, 0.55);
+      border-radius: 999px; font-size: 13px; font-weight: bold;
+      text-decoration: none; backdrop-filter: blur(6px);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+    }
+    #backToHubBtn:hover { background: rgba(0, 210, 255, 0.22); }
+
+    /* 右上角邀請好友按鈕 */
+    #hubInvBtn {
+      position: fixed; top: 14px; right: 16px; z-index: 45;
+      padding: 7px 14px; border-radius: 999px; border: 1px solid #ff2e63;
+      background: rgba(15, 23, 42, 0.9); color: #ff6b9d;
+      font-size: 13px; font-weight: bold; cursor: pointer;
+    }
+    #hubInvPanel {
+      display: none; position: fixed; top: 56px; right: 16px; z-index: 46;
+      width: 240px; max-height: 260px; overflow-y: auto;
+      background: rgba(15, 23, 42, 0.96); border: 1px solid rgba(255,46,99,0.5);
+      border-radius: 12px; padding: 12px; font-size: 12px;
+    }
+    .hi-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .hi-row button { padding: 4px 9px; border-radius: 6px; border: none; background: #00e676; color: #070a14; font-weight: bold; font-size: 11px; cursor: pointer; }
+
+    /* 大廳介面 */
+    #lobby {
+      position: fixed; inset: 0; z-index: 20;
+      background: radial-gradient(circle at 50% 25%, #1e1b4b 0%, #090d16 60%, #04060c 100%);
+      display: flex; align-items: center; justify-content: center; padding: 20px; overflow-y: auto;
+    }
+    .panel {
+      width: 100%; max-width: 420px; background: rgba(18, 22, 36, 0.92);
+      border: 1px solid rgba(0, 255, 255, 0.38); border-radius: 18px;
+      padding: 22px 24px; text-align: center;
+      box-shadow: 0 0 36px rgba(0, 255, 255, 0.18);
+    }
+    .panel h1 { font-size: 26px; color: #00ffff; text-shadow: 0 0 14px rgba(0,255,255,0.6); margin-bottom: 4px; }
+    #cloudBadge { font-size: 11px; color: #00e676; margin-bottom: 10px; }
+    .hint { font-size: 12px; color: #94a3b8; margin-bottom: 14px; line-height: 1.5; }
+    .song-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; text-align: left; }
+    .song-card {
+      padding: 10px 14px; border-radius: 10px; cursor: pointer;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.14);
+      display: flex; justify-content: space-between; align-items: center;
+      transition: transform 0.12s, border-color 0.12s;
+    }
+    .song-card.active { border-color: #00ffff; background: rgba(0, 210, 255, 0.14); transform: scale(1.01); }
+    .song-title { font-weight: bold; font-size: 14px; color: #fff; }
+    .song-meta { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
+    .diff-badge {
+      font-size: 11px; font-weight: bold; padding: 3px 8px; border-radius: 999px;
+      background: #00e676; color: #070a14;
+    }
+    .diff-badge.normal { background: #ffeb3b; }
+    .diff-badge.hard { background: #ff2e63; color: #fff; }
+
+    .btn-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 8px 0; }
+    button, input {
+      padding: 10px 14px; border-radius: 9px; border: none; font-size: 14px;
+    }
+    input { background: #1e293b; color: #fff; border: 1px solid rgba(255,255,255,0.18); width: 130px; text-align: center; }
+    .btn-primary {
+      width: 100%; padding: 13px; font-size: 16px; font-weight: bold; cursor: pointer;
+      background: linear-gradient(90deg, #00d2ff, #ff2e63); color: #fff;
+      box-shadow: 0 4px 18px rgba(0, 210, 255, 0.35); margin-bottom: 10px;
+    }
+    .btn-sec { background: #2d2d44; color: #00ffff; border: 1px solid rgba(0,255,255,0.45); font-weight: bold; cursor: pointer; }
+    #statusMsg { font-size: 12px; color: #ffeb3b; min-height: 18px; margin-top: 6px; }
+
+    /* 遊戲畫布與 HUD */
+    #gameCanvas { display: block; width: 100vw; height: 100vh; }
+    #hud {
+      display: none; position: fixed; inset: 0; pointer-events: none; z-index: 10;
+    }
+    #hudTop {
+      position: absolute; top: 58px; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 24px; align-items: center;
+      background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(0,255,255,0.35);
+      padding: 6px 20px; border-radius: 999px; font-variant-numeric: tabular-nums;
+    }
+    #scoreTxt { font-size: 22px; font-weight: bold; color: #00ffff; }
+    #comboBox {
+      position: absolute; top: 24%; left: 50%; transform: translateX(-50%);
+      text-align: center; opacity: 0; transition: opacity 0.1s;
+    }
+    #comboNum { font-size: 56px; font-weight: 900; color: #ffeb3b; text-shadow: 0 0 18px rgba(255,235,59,0.8); line-height: 1; }
+    #comboLbl { font-size: 12px; letter-spacing: 3px; color: #fff; font-weight: bold; }
+    #judgeTxt {
+      position: absolute; top: 58%; left: 50%; transform: translateX(-50%);
+      font-size: 28px; font-weight: 900; text-shadow: 0 0 12px rgba(0,0,0,0.8);
+      opacity: 0; transition: opacity 0.08s;
+    }
+    #rivalBox {
+      display: none; position: absolute; top: 64px; right: 16px;
+      background: rgba(15,23,42,0.82); border: 1px solid #ff2e63;
+      border-radius: 10px; padding: 8px 14px; font-size: 13px; text-align: right;
+    }
+    #exitPlayBtn {
+      pointer-events: auto; position: absolute; top: 58px; left: 16px;
+      padding: 6px 12px; font-size: 12px; font-weight: bold;
+      background: rgba(255, 63, 52, 0.85); color: #fff; border-radius: 8px; cursor: pointer;
+    }
+
+    /* 結算視窗 */
+    #resultModal {
+      display: none; position: fixed; inset: 0; z-index: 50;
+      background: rgba(0,0,0,0.78); align-items: center; justify-content: center; padding: 20px;
+    }
+    .rank-big { font-size: 64px; font-weight: 900; color: #ffeb3b; text-shadow: 0 0 24px rgba(255,235,59,0.75); margin: 6px 0; }
+    .res-stats { font-size: 14px; line-height: 1.9; color: #cbd5e1; margin: 10px 0 16px; }
+    .res-stats b { color: #00ffff; }
+
+    /* 跨站邀請彈窗 */
+    #hubInvToastBox { position: fixed; bottom: 20px; right: 20px; z-index: 99; display: flex; flex-direction: column; gap: 10px; max-width: 290px; }
+    .hit-card { background: rgba(15,23,42,0.96); border: 1px solid #00ffff; border-radius: 12px; padding: 12px; font-size: 13px; color: #fff; box-shadow: 0 8px 28px rgba(0,255,255,0.25); }
+    .hit-actions { display: flex; gap: 8px; margin-top: 8px; }
+    .hit-actions a, .hit-actions button { flex: 1; text-align: center; padding: 6px; border-radius: 8px; font-size: 12px; font-weight: bold; text-decoration: none; border: none; cursor: pointer; }
+    .hit-join { background: #00e676; color: #070a14; }
+    .hit-dismiss { background: rgba(255,255,255,0.12); color: #cbd5e1; }
+  </style>
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+</head>
+<body>
+  <a id="backToHubBtn" href="https://ray1497.github.io/game67/">← 回到總站</a>
+  <button id="hubInvBtn" type="button" style="display:none;">👥 邀請好友</button>
+  <div id="hubInvPanel"></div>
+  <div id="hubInvToastBox"></div>
+
+  <canvas id="gameCanvas"></canvas>
+
+  <div id="hud">
+    <button id="exitPlayBtn" type="button">退出演奏</button>
+    <div id="hudTop">
+      <div id="scoreTxt">000000</div>
+      <div id="songHudName" style="font-size:12px; color:#94a3b8;">--</div>
+    </div>
+    <div id="rivalBox">
+      <div style="color:#ff6b9d; font-size:11px;">對手即時分數</div>
+      <div id="rivalScore" style="font-size:18px; font-weight:bold; color:#fff;">0</div>
+    </div>
+    <div id="comboBox"><div id="comboNum">0</div><div id="comboLbl">COMBO</div></div>
+    <div id="judgeTxt">PERFECT</div>
+  </div>
+
+  <div id="lobby">
+    <div class="panel">
+      <h1>🎵 霓虹節拍 SEKAI</h1>
+      <div id="cloudBadge"></div>
+      <p class="hint">
+        電腦按鍵：<b>D / F / J / K</b>（對應四軌）<br>
+        手機平板：直接點擊或長按螢幕下方四軌<br>
+        🔵藍鍵點擊 🟡黃鍵(重音)點擊 🟢綠條長按
+      </p>
+
+      <div class="song-list" id="songList"></div>
+
+      <button class="btn-primary" id="startSoloBtn" type="button">▶ 開始單人演奏</button>
+
+      <div class="btn-row">
+        <button class="btn-sec" id="hostBtn" type="button">建立對戰房</button>
+        <input id="joinId" placeholder="4 位房號" maxlength="4" />
+        <button class="btn-sec" id="joinBtn" type="button">加入</button>
+      </div>
+      <button id="startMpBtn" type="button" style="display:none; width:100%; background:#00e676; color:#070a14; font-weight:bold; cursor:pointer; margin-top:6px;">🚀 開始多人 PK</button>
+      <div id="statusMsg">尚未連線</div>
+    </div>
+  </div>
+
+  <div id="resultModal">
+    <div class="panel">
+      <h2 style="color:#00ffff;">演奏結算</h2>
+      <div class="rank-big" id="resRank">S</div>
+      <div class="res-stats" id="resStats"></div>
+      <div id="resSyncNote" style="font-size:12px; color:#00e676; margin-bottom:12px;"></div>
+      <div class="btn-row">
+        <button class="btn-sec" id="retryBtn" type="button">再玩一次</button>
+        <button class="btn-primary" id="backLobbyBtn" type="button" style="width:auto; padding:10px 20px; margin:0;">回選曲大廳</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FIREBASE_URL = 'https://gun-game-ff6a6-default-rtdb.firebaseio.com';
+    const GAME_URLS = {
+      gun: 'https://ray1497.github.io/gun-game/',
+      drift: 'https://ray1497.github.io/Drift/',
+      rhythm: 'https://ray1497.github.io/Rhythm/'
+    };
+    const LANE_KEYS = ['KeyD', 'KeyF', 'KeyJ', 'KeyK'];
+    const LANE_LABELS = ['D', 'F', 'J', 'K'];
+
+    // ========= 雲端帳號讀取 (?user=xxx) =========
+    const params = new URLSearchParams(window.location.search);
+    const cloudUser = (params.get('user') || localStorage.getItem('hub_user') || '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+    if (cloudUser) {
+      localStorage.setItem('hub_user', cloudUser);
+      document.getElementById('cloudBadge').textContent = `☁ 雲端帳號：${cloudUser}（自動同步戰績與 XP）`;
+    } else {
+      document.getElementById('cloudBadge').textContent = '本機訪客模式（從總站登入可同步戰績）';
+    }
+
+    // ========= 3 首內建合成器曲目 =========
+    const SONGS = [
+      { id: 'neon_dawn', title: 'Neon Dawn', diff: 'EASY', diffCls: '', bpm: 112, duration: 48, pattern: 'easy', notes: [261.6, 329.6, 392.0, 493.9] },
+      { id: 'cyber_pulse', title: 'Cyber Pulse', diff: 'NORMAL', diffCls: 'normal', bpm: 132, duration: 54, pattern: 'normal', notes: [293.7, 349.2, 440.0, 523.3] },
+      { id: 'sekai_overdrive', title: 'SEKAI Overdrive', diff: 'HARD', diffCls: 'hard', bpm: 152, duration: 58, pattern: 'hard', notes: [329.6, 392.0, 493.9, 659.3] }
+    ];
+    let selectedSong = SONGS[0];
+
+    function renderSongList() {
+      document.getElementById('songList').innerHTML = SONGS.map(s => `
+        <div class="song-card ${s.id === selectedSong.id ? 'active' : ''}" data-id="${s.id}">
+          <div>
+            <div class="song-title">${s.title}</div>
+            <div class="song-meta">BPM ${s.bpm} · 約 ${s.duration} 秒</div>
+          </div>
+          <span class="diff-badge ${s.diffCls}">${s.diff}</span>
+        </div>
+      `).join('');
+      document.querySelectorAll('.song-card').forEach(el => {
+        el.addEventListener('click', () => {
+          selectedSong = SONGS.find(x => x.id === el.dataset.id);
+          renderSongList();
+        });
+      });
+    }
+    renderSongList();
+
+    // ========= 譜面生成器（依 BPM 節拍自動對齊）=========
+    function generateChart(song) {
+      const beat = 60 / song.bpm;
+      const chart = [];
+      let t = 2.0; // 2 秒緩衝進場
+      let step = 0;
+      while (t < song.duration - 2) {
+        const lane = (step * 3 + Math.floor(Math.sin(step * 1.3) * 2 + 2)) % 4;
+        if (song.pattern === 'easy') {
+          if (step % 8 === 7) chart.push({ time: t, lane, type: 'hold', dur: beat * 1.2 });
+          else chart.push({ time: t, lane, type: step % 4 === 3 ? 'flick' : 'tap', dur: 0 });
+          t += beat;
+        } else if (song.pattern === 'normal') {
+          if (step % 10 === 8) chart.push({ time: t, lane, type: 'hold', dur: beat * 1.5 });
+          else chart.push({ time: t, lane, type: step % 5 === 4 ? 'flick' : 'tap', dur: 0 });
+          if (step % 4 === 2) chart.push({ time: t + beat * 0.5, lane: (lane + 2) % 4, type: 'tap', dur: 0 });
+          t += beat * 0.85;
+        } else {
+          if (step % 6 === 0) {
+            chart.push({ time: t, lane, type: 'tap', dur: 0 });
+            chart.push({ time: t, lane: (lane + 2) % 4, type: 'flick', dur: 0 });
+          } else if (step % 8 === 4) {
+            chart.push({ time: t, lane, type: 'hold', dur: beat });
+          } else {
+            chart.push({ time: t, lane, type: step % 3 === 0 ? 'flick' : 'tap', dur: 0 });
+          }
+          t += beat * 0.55;
+        }
+        step++;
+      }
+      return chart.map((n, i) => ({ ...n, id: i, hit: false, missed: false, holding: false }));
+    }
+
+    // ========= Web Audio 節拍合成器 =========
+    let audioCtx = null;
+    function getAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+    function playBeatSound(isKick, freq) {
+      const ctx = getAudio();
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = isKick ? 'sine' : 'triangle';
+      osc.frequency.setValueAtTime(isKick ? 130 : freq, ctx.currentTime);
+      if (isKick) osc.frequency.exponentialRampToValueAtTime(42, ctx.currentTime + 0.12);
+      gain.gain.setValueAtTime(isKick ? 0.18 : 0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (isKick ? 0.14 : 0.2));
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.21);
+    }
+    function playHitSfx(type, judge) {
+      const ctx = getAudio();
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = type === 'flick' ? 'sawtooth' : 'triangle';
+      const base = judge === 'PERFECT' ? 880 : (judge === 'GREAT' ? 660 : 440);
+      osc.frequency.setValueAtTime(base, ctx.currentTime);
+      if (type === 'flick') osc.frequency.exponentialRampToValueAtTime(base * 1.4, ctx.currentTime + 0.08);
+      gain.gain.setValueAtTime(0.11, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.09);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.1);
+    }
+
+    // ========= 遊戲主迴圈與透視繪圖 =========
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    let W = canvas.width = window.innerWidth, H = canvas.height = window.innerHeight;
+    window.addEventListener('resize', () => { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; });
+
+    let isPlaying = false, isMp = false, startAudioT = 0, lastBeatIdx = -1;
+    let chart = [], score = 0, combo = 0, maxCombo = 0;
+    let counts = { perfect: 0, great: 0, good: 0, miss: 0 };
+    const laneDown = [false, false, false, false];
+    const laneFlash = [0, 0, 0, 0];
+    let judgeTimer = 0, rivalScore = 0;
+
+    function getTrackGeom() {
+      const topY = H * 0.14;
+      const judgeY = H * 0.84;
+      const bottomW = Math.min(W * 0.92, 540);
+      const topW = bottomW * 0.34;
+      const cx = W / 2;
+      return { topY, judgeY, bottomW, topW, cx };
+    }
+    function project(lane, prog) {
+      // prog: 0(頂端) -> 1(判定線)
+      const { topY, judgeY, bottomW, topW, cx } = getTrackGeom();
+      const p = Math.pow(Math.max(0, prog), 1.65); // 透視加速感
+      const y = topY + (judgeY - topY) * p;
+      const w = topW + (bottomW - topW) * p;
+      const laneW = w / 4;
+      const x = cx - w / 2 + laneW * (lane + 0.5);
+      return { x, y, laneW, scale: 0.34 + 0.66 * p };
+    }
+
+    function showJudge(text, color) {
+      const el = document.getElementById('judgeTxt');
+      el.textContent = text; el.style.color = color; el.style.opacity = '1';
+      judgeTimer = 0.45;
+      const cb = document.getElementById('comboBox');
+      if (combo > 0) {
+        cb.style.opacity = '1';
+        document.getElementById('comboNum').textContent = combo;
+      } else cb.style.opacity = '0';
+      document.getElementById('scoreTxt').textContent = String(score).padStart(6, '0');
+    }
+
+    function triggerLane(lane) {
+      if (!isPlaying) return;
+      laneDown[lane] = true; laneFlash[lane] = 1.0;
+      const nowT = getAudio().currentTime - startAudioT;
+      let best = null, bestDiff = Infinity;
+      for (const n of chart) {
+        if (n.hit || n.missed || n.lane !== lane) continue;
+        const diff = Math.abs(n.time - nowT);
+        if (diff < 0.22 && diff < bestDiff) { best = n; bestDiff = diff; }
+      }
+      if (!best) return;
+      best.hit = true;
+      if (best.type === 'hold') best.holding = true;
+      let judge = 'GOOD', pts = 150, col = '#00e676';
+      if (bestDiff <= 0.065) { judge = 'PERFECT'; pts = 350; col = '#ffeb3b'; counts.perfect++; }
+      else if (bestDiff <= 0.13) { judge = 'GREAT'; pts = 250; col = '#00ffff'; counts.great++; }
+      else { counts.good++; }
+      combo++; if (combo > maxCombo) maxCombo = combo;
+      score += pts + Math.min(200, combo * 4);
+      playHitSfx(best.type, judge);
+      showJudge(judge, col);
+      if (isMp) sendNet({ type: 'score', score });
+    }
+
+    function releaseLane(lane) {
+      laneDown[lane] = false;
+      for (const n of chart) { if (n.lane === lane && n.holding) n.holding = false; }
+    }
+
+    // 鍵盤與觸控
+    window.addEventListener('keydown', e => {
+      if (e.repeat) return;
+      const idx = LANE_KEYS.indexOf(e.code);
+      if (idx !== -1) triggerLane(idx);
+    });
+    window.addEventListener('keyup', e => {
+      const idx = LANE_KEYS.indexOf(e.code);
+      if (idx !== -1) releaseLane(idx);
+    });
+    function laneFromX(x) {
+      const { bottomW, cx } = getTrackGeom();
+      const rel = (x - (cx - bottomW / 2)) / bottomW;
+      if (rel < 0 || rel >= 1) return -1;
+      return Math.floor(rel * 4);
+    }
+    const activeTouches = new Map();
+    canvas.addEventListener('touchstart', e => {
+      if (!isPlaying) return;
+      e.preventDefault();
+      for (const t of e.changedTouches) {
+        const l = laneFromX(t.clientX);
+        if (l !== -1) { activeTouches.set(t.identifier, l); triggerLane(l); }
+      }
+    }, { passive: false });
+    canvas.addEventListener('touchend', e => {
+      for (const t of e.changedTouches) {
+        const l = activeTouches.get(t.identifier);
+        if (l !== undefined) { releaseLane(l); activeTouches.delete(t.identifier); }
+      }
+    });
+
+    function startSong(mp = false) {
+      isMp = mp;
+      getAudio();
+      chart = generateChart(selectedSong);
+      score = 0; combo = 0; maxCombo = 0; rivalScore = 0; lastBeatIdx = -1;
+      counts = { perfect: 0, great: 0, good: 0, miss: 0 };
+      document.getElementById('lobby').style.display = 'none';
+      document.getElementById('resultModal').style.display = 'none';
+      document.getElementById('hud').style.display = 'block';
+      document.getElementById('rivalBox').style.display = mp ? 'block' : 'none';
+      document.getElementById('songHudName').textContent = `${selectedSong.title} [${selectedSong.diff}]`;
+      document.getElementById('scoreTxt').textContent = '000000';
+      document.getElementById('comboBox').style.opacity = '0';
+      startAudioT = getAudio().currentTime;
+      isPlaying = true;
+    }
+
+    async function finishSong() {
+      isPlaying = false;
+      document.getElementById('hud').style.display = 'none';
+      const total = chart.length || 1;
+      const acc = (((counts.perfect + counts.great * 0.75 + counts.good * 0.4) / total) * 100).toFixed(1);
+      const isFc = counts.miss === 0;
+      let rank = 'C';
+      if (acc >= 96) rank = 'S'; else if (acc >= 88) rank = 'A'; else if (acc >= 75) rank = 'B';
+
+      document.getElementById('resRank').textContent = isFc ? `${rank} (FC!)` : rank;
+      document.getElementById('resStats').innerHTML =
+        `曲目：<b>${selectedSong.title}</b> (${selectedSong.diff})<br>` +
+        `總分：<b>${score}</b> 準確度：<b>${acc}%</b><br>` +
+        `最大連擊：<b>${maxCombo}</b><br>` +
+        `PERFECT ${counts.perfect} / GREAT ${counts.great} / GOOD ${counts.good} / MISS ${counts.miss}`;
+      document.getElementById('resultModal').style.display = 'flex';
+
+      const noteEl = document.getElementById('resSyncNote');
+      if (cloudUser) {
+        try {
+          const earnedXp = 20 + (rank === 'S' ? 25 : rank === 'A' ? 15 : 8) + (isFc ? 20 : 0);
+          const uUrl = `${FIREBASE_URL}/hub_users/${cloudUser}.json`;
+          const cur = (await (await fetch(uUrl)).json()) || {};
+          const rCur = cur.rhythm || { plays: 0, fcCount: 0, bestScores: {} };
+          const bestScores = { ...(rCur.bestScores || {}) };
+          if (!bestScores[selectedSong.id] || score > bestScores[selectedSong.id]) bestScores[selectedSong.id] = score;
+          await fetch(`${FIREBASE_URL}/hub_users/${cloudUser}/xp.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Number(cur.xp || 0) + earnedXp) });
+          await fetch(`${FIREBASE_URL}/hub_users/${cloudUser}/rhythm.json`, {
+            method: 'PUT', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ plays: (rCur.plays || 0) + 1, fcCount: (rCur.fcCount || 0) + (isFc ? 1 : 0), bestScores, updatedAt: Date.now() })
+          });
+          noteEl.textContent = `☁ 戰績已同步至總站！+${earnedXp} XP`;
+        } catch { noteEl.textContent = '⚠ 雲端同步失敗'; }
+      } else noteEl.textContent = '';
+    }
+
+    document.getElementById('startSoloBtn').addEventListener('click', () => startSong(false));
+    document.getElementById('retryBtn').addEventListener('click', () => startSong(isMp));
+    document.getElementById('backLobbyBtn').addEventListener('click', () => {
+      document.getElementById('resultModal').style.display = 'none';
+      document.getElementById('lobby').style.display = 'flex';
+    });
+    document.getElementById('exitPlayBtn').addEventListener('click', () => {
+      isPlaying = false;
+      document.getElementById('hud').style.display = 'none';
+      document.getElementById('lobby').style.display = 'flex';
+    });
+
+    // ========= 多人 PK (PeerJS) =========
+    let peer = null, isHost = false, conn = null, activeRoom = '';
+    const statusMsg = document.getElementById('statusMsg');
+    function sendNet(d) { if (conn && conn.open) conn.send(d); }
+    function bindConn(c) {
+      conn = c;
+      c.on('data', d => {
+        if (d.type === 'start') { selectedSong = SONGS.find(s => s.id === d.songId) || SONGS[0]; startSong(true); }
+        else if (d.type === 'score') { rivalScore = d.score; document.getElementById('rivalScore').textContent = rivalScore; }
+      });
+    }
+    document.getElementById('hostBtn').addEventListener('click', () => {
+      activeRoom = Math.floor(1000 + Math.random() * 9000).toString();
+      isHost = true; peer = new Peer('sekai-' + activeRoom);
+      peer.on('open', () => {
+        statusMsg.innerHTML = `房號：<b style="color:#00ffff; font-size:16px;">${activeRoom}</b>（等待好友加入）`;
+        document.getElementById('startMpBtn').style.display = 'block';
+      });
+      peer.on('connection', c => {
+        bindConn(c);
+        statusMsg.innerHTML = `房號 <b>${activeRoom}</b> — 好友已連線！可以開始 PK`;
+      });
+    });
+    document.getElementById('joinBtn').addEventListener('click', () => {
+      const code = document.getElementById('joinId').value.trim(); if (!code) return;
+      activeRoom = code; isHost = false; peer = new Peer();
+      peer.on('open', () => {
+        const c = peer.connect('sekai-' + code);
+        c.on('open', () => { statusMsg.textContent = `已連線至房間 #${code}，等待房主開始...`; });
+        bindConn(c);
+      });
+    });
+    document.getElementById('startMpBtn').addEventListener('click', () => {
+      sendNet({ type: 'start', songId: selectedSong.id });
+      startSong(true);
+    });
+
+    // 自動帶入 ?room=XXXX
+    const autoRoom = (params.get('room') || '').trim();
+    if (autoRoom) {
+      window.addEventListener('load', () => {
+        document.getElementById('joinId').value = autoRoom;
+        setTimeout(() => document.getElementById('joinBtn').click(), 600);
+      });
+    }
+
+    // ========= 跨站好友邀請 =========
+    const invBtn = document.getElementById('hubInvBtn');
+    const invPanel = document.getElementById('hubInvPanel');
+    const toastBox = document.getElementById('hubInvToastBox');
+    if (cloudUser) {
+      invBtn.style.display = 'inline-block';
+      invBtn.addEventListener('click', async () => {
+        const show = invPanel.style.display !== 'block';
+        invPanel.style.display = show ? 'block' : 'none';
+        if (!show) return;
+        if (!activeRoom) { invPanel.innerHTML = '<div style="color:#ffeb3b;">請先按「建立對戰房」取得房號！</div>'; return; }
+        const fObj = await (await fetch(`${FIREBASE_URL}/hub_users/${cloudUser}/friends.json`)).json();
+        const names = fObj ? Object.keys(fObj) : [];
+        if (names.length === 0) { invPanel.innerHTML = '<div style="color:#94a3b8;">請先回總站新增好友。</div>'; return; }
+        invPanel.innerHTML = `<div style="color:#00ffff; font-weight:bold; margin-bottom:6px;">邀請加入 #${activeRoom}</div>` +
+          names.map(n => `<div class="hi-row"><span>${n}</span><button onclick="window.__inv('${n}',this)">邀請</button></div>`).join('');
+      });
+      window.__inv = async (target, btn) => {
+        await fetch(`${FIREBASE_URL}/hub_users/${target}/invites/rhythm_${Date.now()}.json`, {
+          method: 'PUT', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ from: cloudUser, game: 'rhythm', room: activeRoom, at: Date.now() })
+        });
+        btn.textContent = '已邀請'; btn.disabled = true;
+      };
+      window.__dismiss = async id => {
+        await fetch(`${FIREBASE_URL}/hub_users/${cloudUser}/invites/${id}.json`, { method: 'DELETE' });
+        pollInv();
+      };
+      async function pollInv() {
+        try {
+          await fetch(`${FIREBASE_URL}/hub_users/${cloudUser}/lastSeen.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Date.now()) });
+          const invs = await (await fetch(`${FIREBASE_URL}/hub_users/${cloudUser}/invites.json`)).json();
+          if (!invs) { toastBox.innerHTML = ''; return; }
+          const valid = Object.entries(invs).filter(([, v]) => v && (Date.now() - (v.at || 0) < 120000));
+          toastBox.innerHTML = valid.map(([id, v]) => {
+            const label = v.game === 'gun' ? '多人槍戰' : (v.game === 'drift' ? '霓虹賽車' : '霓虹節拍');
+            const url = `${GAME_URLS[v.game] || GAME_URLS.rhythm}?user=${encodeURIComponent(cloudUser)}&room=${encodeURIComponent(v.room)}`;
+            return `<div class="hit-card"><div>🎮 <b>${v.from}</b> 邀請加入 <b>${label}</b> #${v.room}</div>
+              <div class="hit-actions"><a class="hit-join" href="${url}" onclick="window.__dismiss('${id}')">接受加入</a>
+              <button class="hit-dismiss" onclick="window.__dismiss('${id}')">忽略</button></div></div>`;
+          }).join('');
+        } catch {}
+      }
+      pollInv(); setInterval(pollInv, 6000);
+    }
+
+    // ========= 畫面渲染迴圈 =========
+    function draw() {
+      requestAnimationFrame(draw);
+      ctx.fillStyle = '#060913'; ctx.fillRect(0, 0, W, H);
+      if (!isPlaying) return;
+
+      const nowT = getAudio().currentTime - startAudioT;
+      const beatLen = 60 / selectedSong.bpm;
+      const beatIdx = Math.floor(nowT / beatLen);
+      if (beatIdx >= 0 && beatIdx !== lastBeatIdx) {
+        lastBeatIdx = beatIdx;
+        playBeatSound(beatIdx % 2 === 0, selectedSong.notes[beatIdx % 4]);
+      }
+
+      const { topY, judgeY, bottomW, topW, cx } = getTrackGeom();
+      // 軌道背景梯形
+      const grad = ctx.createLinearGradient(0, topY, 0, judgeY);
+      grad.addColorStop(0, 'rgba(15, 23, 42, 0.25)');
+      grad.addColorStop(1, 'rgba(15, 23, 42, 0.88)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(cx - topW / 2, topY); ctx.lineTo(cx + topW / 2, topY);
+      ctx.lineTo(cx + bottomW / 2, judgeY + 30); ctx.lineTo(cx - bottomW / 2, judgeY + 30);
+      ctx.closePath(); ctx.fill();
+
+      // 4 軌道分隔線與按壓發光
+      for (let i = 0; i < 4; i++) {
+        if (laneFlash[i] > 0) laneFlash[i] = Math.max(0, laneFlash[i] - 0.08);
+        if (laneDown[i] || laneFlash[i] > 0.05) {
+          const pT = project(i, 0), pB = project(i, 1);
+          ctx.fillStyle = `rgba(0, 255, 255, ${laneDown[i] ? 0.22 : laneFlash[i] * 0.2})`;
+          ctx.beginPath();
+          ctx.moveTo(pT.x - pT.laneW / 2, pT.y); ctx.lineTo(pT.x + pT.laneW / 2, pT.y);
+          ctx.lineTo(pB.x + pB.laneW / 2, pB.y + 30); ctx.lineTo(pB.x - pB.laneW / 2, pB.y + 30);
+          ctx.closePath(); ctx.fill();
+        }
+      }
+      ctx.strokeStyle = 'rgba(0, 255, 255, 0.32)'; ctx.lineWidth = 2;
+      for (let i = 0; i <= 4; i++) {
+        const tx = cx - topW / 2 + (topW / 4) * i;
+        const bx = cx - bottomW / 2 + (bottomW / 4) * i;
+        ctx.beginPath(); ctx.moveTo(tx, topY); ctx.lineTo(bx, judgeY + 30); ctx.stroke();
+      }
+      // 判定線與鍵位標籤
+      ctx.strokeStyle = '#00ffff'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(cx - bottomW / 2, judgeY); ctx.lineTo(cx + bottomW / 2, judgeY); ctx.stroke();
+      ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+      for (let i = 0; i < 4; i++) {
+        const pb = project(i, 1);
+        ctx.fillText(LANE_LABELS[i], pb.x, judgeY + 26);
+      }
+
+      // 繪製音符
+      const approach = 1.45; // 音符從頂端落下的秒數
+      for (const n of chart) {
+        if (n.hit && !n.holding) continue;
+        if (n.missed) continue;
+        const dt = n.time - nowT;
+        if (n.holding) {
+          if (nowT >= n.time + n.dur) { n.holding = false; continue; }
+          score += 5; document.getElementById('scoreTxt').textContent = String(score).padStart(6, '0');
+        } else if (dt < -0.22) {
+          n.missed = true; combo = 0; counts.miss++;
+          showJudge('MISS', '#ff5252');
+          continue;
+        }
+        const prog = 1 - dt / approach;
+        if (prog < 0 && n.type !== 'hold') continue;
+
+        if (n.type === 'hold') {
+          const progTail = 1 - (n.time + n.dur - nowT) / approach;
+          const pHead = project(n.lane, Math.min(1, Math.max(0, prog)));
+          const pTail = project(n.lane, Math.max(0, progTail));
+          ctx.fillStyle = 'rgba(0, 230, 118, 0.55)';
+          ctx.beginPath();
+          ctx.moveTo(pTail.x - pTail.laneW * 0.36, pTail.y); ctx.lineTo(pTail.x + pTail.laneW * 0.36, pTail.y);
+          ctx.lineTo(pHead.x + pHead.laneW * 0.36, pHead.y); ctx.lineTo(pHead.x - pHead.laneW * 0.36, pHead.y);
+          ctx.closePath(); ctx.fill();
+        }
+        if (prog >= 0 && prog <= 1.15) {
+          const p = project(n.lane, prog);
+          const h = 16 * p.scale;
+          ctx.fillStyle = n.type === 'flick' ? '#ffeb3b' : (n.type === 'hold' ? '#00e676' : '#00d2ff');
+          ctx.fillRect(p.x - p.laneW * 0.44, p.y - h / 2, p.laneW * 0.88, h);
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(p.x - p.laneW * 0.32, p.y - h * 0.18, p.laneW * 0.64, h * 0.36);
+        }
+      }
+
+      if (judgeTimer > 0) {
+        judgeTimer -= 1 / 60;
+        if (judgeTimer <= 0) document.getElementById('judgeTxt').style.opacity = '0';
+      }
+      if (nowT >= selectedSong.duration) finishSong();
+    }
+    draw();
+  </script>
+</body>
+</html>
