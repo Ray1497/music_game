@@ -736,7 +736,6 @@
         raw = song.customChart.map(n => ({ ...n }));
       } else {
         const beat = 60 / song.bpm;
-        // 依據難度與當前拍點（beatPos）決定長鍵長度（單位：拍）
         function pickHoldBeats(pattern, pos, step) {
           const beatInBar = pos % 4;
           if (pattern === 'easy') {
@@ -1363,7 +1362,7 @@
           showJudge('MISS', '#ff5252', false); if (isMp) broadcastState(); continue;
         }
         const prog = 1 - dt / approach;
-        if (prog >= 0 && prog <= 1.12) visibleNotes.push({ n, prog });
+        if (n.holding || (prog >= 0 && prog <= 1.12)) visibleNotes.push({ n, prog });
       }
 
       ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 2;
@@ -1379,10 +1378,11 @@
       for (const { n, prog } of visibleNotes) {
         if (modSudden && prog < 0.45) continue;
         if (modHidden && prog > 0.62) continue;
-                if (n.type === 'hold') {
+        if (n.type === 'hold') {
           const rawTail = 1 - (n.time + n.dur - nowT) / approach;
-          const clampedHead = Math.min(1, Math.max(0, prog));
+          const clampedHead = n.holding ? 1 : Math.min(1, Math.max(0, prog));
           const clampedTail = Math.min(1, Math.max(0, rawTail));
+
           if (clampedHead > clampedTail) {
             const pH = project(n.lane, clampedHead), pT = project(n.lane, clampedTail);
             ctx.fillStyle = n.holding ? 'rgba(0,255,170,0.8)' : 'rgba(0,230,118,0.52)';
@@ -1393,22 +1393,23 @@
             ctx.lineTo(pH.x - pH.laneW * 0.34, pH.y);
             ctx.closePath();
             ctx.fill();
+          }
 
-            // 【新增】繪製長鍵尾端（放開點）的亮色橫條與內芯
-            if (rawTail >= 0 && rawTail <= 1.08) {
-              const tailH = 14 * pT.scale;
-              const tailW = pT.laneW * 0.88;
-              ctx.save();
-              ctx.shadowColor = '#00ffaa';
-              ctx.shadowBlur = 12 * pT.scale;
-              ctx.fillStyle = n.holding ? '#ffeb3b' : '#00ffaa';
-              ctx.beginPath();
-              ctx.roundRect(pT.x - tailW / 2, pT.y - tailH / 2, tailW, tailH, 5 * pT.scale);
-              ctx.fill();
-              ctx.fillStyle = '#ffffff';
-              ctx.fillRect(pT.x - pT.laneW * 0.28, pT.y - tailH * 0.2, pT.laneW * 0.56, tailH * 0.4);
-              ctx.restore();
-            }
+          if (rawTail >= 0 && rawTail <= 1.15) {
+            const tailDrawProg = Math.min(1, rawTail);
+            const pT = project(n.lane, tailDrawProg);
+            const tailH = 14 * pT.scale;
+            const tailW = pT.laneW * 0.88;
+            ctx.save();
+            ctx.shadowColor = n.holding ? '#ffeb3b' : '#00ffaa';
+            ctx.shadowBlur = 12 * pT.scale;
+            ctx.fillStyle = n.holding ? '#ffeb3b' : '#00ffaa';
+            ctx.beginPath();
+            ctx.roundRect(pT.x - tailW / 2, pT.y - tailH / 2, tailW, tailH, 5 * pT.scale);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(pT.x - pT.laneW * 0.28, pT.y - tailH * 0.2, pT.laneW * 0.56, tailH * 0.4);
+            ctx.restore();
           }
         }
         if (!n.holding) {
