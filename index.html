@@ -340,7 +340,7 @@
       <div id="cloudBadge"></div>
       <p class="hint">
         電腦：<b>D / F / J / K</b> 或滑鼠點擊　手機：點擊或<b>上滑(黃鍵)</b><br>
-        內建 <b>14 首曲譜</b>（含 Never Gonna Give You Up 原曲支援）· 動態打點 · 同步譜面
+        內建 <b>14 首曲譜</b>（含 Never Gonna Give You Up 原曲支援）· 動態長鍵 · 同步譜面
       </p>
 
       <div class="tab-bar">
@@ -729,12 +729,26 @@
     }
     loadHubLeaderboard(selectedSong);
 
+    // 譜面生成器（動態長鍵長度 + 禁止與短鍵重疊）
     function generateChart(song) {
       let raw = [];
       if (song.isCustom && song.customChart && song.customChart.length > 0) {
         raw = song.customChart.map(n => ({ ...n }));
       } else {
         const beat = 60 / song.bpm;
+        // 依據難度與當前拍點（beatPos）決定長鍵長度（單位：拍）
+        function pickHoldBeats(pattern, pos, step) {
+          const beatInBar = pos % 4;
+          if (pattern === 'easy') {
+            return beatInBar === 2 ? 2.0 : 1.0;
+          } else if (pattern === 'normal') {
+            return (step % 16 === 6) ? 1.5 : (beatInBar === 3 ? 0.5 : 1.0);
+          } else if (pattern === 'hard') {
+            return (step % 16 === 4) ? 1.0 : 0.5;
+          } else {
+            return (step % 12 === 4) ? 0.5 : 0.25;
+          }
+        }
         let beatPos = 4;
         let step = 0;
         const maxBeat = Math.floor((song.duration - 2.0) / beat);
@@ -742,13 +756,19 @@
           const t = beatPos * beat;
           const lane = (step * 3 + Math.floor(Math.sin(step * 1.3) * 2 + 2)) % 4;
           if (song.pattern === 'easy') {
-            if (step % 8 === 7) raw.push({ time: t, lane, type: 'hold', dur: beat * 1.0 });
-            else raw.push({ time: t, lane, type: step % 4 === 3 ? 'flick' : 'tap', dur: 0 });
-            beatPos += 1;
+            if (step % 8 === 7) {
+              const hBeats = pickHoldBeats('easy', beatPos, step);
+              raw.push({ time: t, lane, type: 'hold', dur: beat * hBeats });
+              beatPos += hBeats + 0.5;
+            } else {
+              raw.push({ time: t, lane, type: step % 4 === 3 ? 'flick' : 'tap', dur: 0 });
+              beatPos += 1;
+            }
           } else if (song.pattern === 'normal') {
             if (step % 8 === 6) {
-              raw.push({ time: t, lane, type: 'hold', dur: beat * 1.0 });
-              beatPos += 1;
+              const hBeats = pickHoldBeats('normal', beatPos, step);
+              raw.push({ time: t, lane, type: 'hold', dur: beat * hBeats });
+              beatPos += hBeats + 0.5;
             } else {
               raw.push({ time: t, lane, type: step % 4 === 3 ? 'flick' : 'tap', dur: 0 });
               if (step % 6 === 0) raw.push({ time: t, lane: (lane + 2) % 4, type: 'tap', dur: 0 });
@@ -758,26 +778,38 @@
             if (step % 8 === 0) {
               raw.push({ time: t, lane, type: 'tap', dur: 0 });
               raw.push({ time: t, lane: (lane + 2) % 4, type: 'flick', dur: 0 });
+              beatPos += 0.5;
             } else if (step % 8 === 4) {
-              raw.push({ time: t, lane, type: 'hold', dur: beat * 1.0 });
+              const hBeats = pickHoldBeats('hard', beatPos, step);
+              raw.push({ time: t, lane, type: 'hold', dur: beat * hBeats });
+              beatPos += hBeats + 0.5;
             } else {
               raw.push({ time: t, lane, type: step % 4 === 3 ? 'flick' : 'tap', dur: 0 });
+              beatPos += 0.5;
             }
-            beatPos += 0.5;
           } else {
             if (step % 8 === 0) {
               raw.push({ time: t, lane, type: 'flick', dur: 0 });
               raw.push({ time: t, lane: (lane + 1) % 4, type: 'tap', dur: 0 });
+              beatPos += 0.5;
             } else if (step % 8 === 4) {
-              raw.push({ time: t, lane, type: 'hold', dur: beat * 0.5 });
+              const hBeats = pickHoldBeats('master', beatPos, step);
+              raw.push({ time: t, lane, type: 'hold', dur: beat * hBeats });
+              beatPos += hBeats + 0.25;
             } else {
               raw.push({ time: t, lane, type: step % 4 === 3 ? 'flick' : 'tap', dur: 0 });
+              beatPos += (step % 4 === 2 || step % 4 === 3) ? 0.25 : 0.5;
             }
-            beatPos += (step % 4 === 2 || step % 4 === 3) ? 0.25 : 0.5;
           }
           step++;
         }
       }
+      // 過濾同一條軌道上與長鍵（hold）重疊的音符
+      const holds = raw.filter(n => n.type === 'hold');
+      raw = raw.filter(n => {
+        if (n.type === 'hold') return true;
+        return !holds.some(h => h.lane === n.lane && n.time >= h.time - 0.05 && n.time <= h.time + h.dur + 0.12);
+      });
       return raw.map((n, i) => ({ ...n, id: i, hit: false, missed: false, holding: false, holdTickAcc: 0 }));
     }
 
@@ -919,10 +951,18 @@
       for (const n of chart) {
         if (n.lane === lane && n.holding) {
           n.holding = false;
-          if (nowT < n.time + n.dur - 0.2) {
+          const endDiff = nowT - (n.time + n.dur);
+          if (endDiff < -0.22) {
             n.missed = true; combo = 0; counts.miss++;
             if (modHp) { hp -= 10; document.getElementById('hpBarFill').style.width = `${Math.max(0, hp)}%`; if (hp <= 0) finishSong(true); }
             showJudge('MISS', '#ff5252', false);
+            if (isMp) broadcastState();
+          } else if (endDiff <= 0.22) {
+            score += Math.round(150 * (feverActive ? 1.5 : 1.0));
+            const pj = project(lane, 1);
+            spawnHitFx(pj.x, pj.y, '#00e676', true);
+            playHitSfx('tap', 'PERFECT');
+            showJudge('PERFECT', '#ffeb3b', true);
             if (isMp) broadcastState();
           }
         }
@@ -1304,11 +1344,19 @@
         if ((n.hit && !n.holding) || n.missed) continue;
         const dt = n.time - nowT;
         if (n.holding) {
-          if (nowT >= n.time + n.dur) { n.holding = false; continue; }
-          score += Math.round(dtFrame * 300 * (feverActive ? 1.5 : 1.0)); n.holdTickAcc += dtFrame;
-          if (n.holdTickAcc >= 0.14) { n.holdTickAcc -= 0.14; combo++; if (combo > maxCombo) maxCombo = combo; updateComboUI(true); const pj = project(n.lane, 1); spawnHitFx(pj.x, pj.y, '#00e676', false); }
-          else document.getElementById('scoreTxt').textContent = String(score).padStart(6, '0');
-          if (isMp && nowMs - lastStateSyncMs > 180) { lastStateSyncMs = nowMs; broadcastState(); }
+          if (nowT > n.time + n.dur + 0.22) {
+            n.holding = false; n.missed = true; combo = 0; counts.miss++;
+            if (modHp) { hp -= 10; document.getElementById('hpBarFill').style.width = `${Math.max(0, hp)}%`; if (hp <= 0) { finishSong(true); return; } }
+            showJudge('MISS', '#ff5252', false);
+            if (isMp) broadcastState();
+            continue;
+          }
+          if (nowT <= n.time + n.dur) {
+            score += Math.round(dtFrame * 300 * (feverActive ? 1.5 : 1.0)); n.holdTickAcc += dtFrame;
+            if (n.holdTickAcc >= 0.14) { n.holdTickAcc -= 0.14; combo++; if (combo > maxCombo) maxCombo = combo; updateComboUI(true); const pj = project(n.lane, 1); spawnHitFx(pj.x, pj.y, '#00e676', false); }
+            else document.getElementById('scoreTxt').textContent = String(score).padStart(6, '0');
+            if (isMp && nowMs - lastStateSyncMs > 180) { lastStateSyncMs = nowMs; broadcastState(); }
+          }
         } else if (dt < -0.23) {
           n.missed = true; combo = 0; counts.miss++;
           if (modHp) { hp -= 10; document.getElementById('hpBarFill').style.width = `${Math.max(0, hp)}%`; if (hp <= 0) { finishSong(true); return; } }
