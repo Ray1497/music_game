@@ -2,7 +2,7 @@ export const FIREBASE_URL = 'https://gun-game-ff6a6-default-rtdb.firebaseio.com'
 export const GAME_URLS = {
   gun: 'https://ray1497.github.io/gun-game/',
   drift: 'https://ray1497.github.io/Drift/',
-  rhythm: 'https://ray1497.github.io/music-game/'
+  rhythm: 'https://ray1497.github.io/music_game/'
 };
 
 export const LANE_KEYS = ['KeyD', 'KeyF', 'KeyJ', 'KeyK'];
