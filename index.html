@@ -52,7 +52,7 @@
       display: flex; align-items: center; justify-content: center; padding: 20px; overflow-y: auto;
     }
     .panel {
-      width: 100%; max-width: 430px; background: rgba(18, 22, 36, 0.92);
+      width: 100%; max-width: 440px; background: rgba(18, 22, 36, 0.92);
       border: 1px solid rgba(0, 255, 255, 0.38); border-radius: 18px;
       padding: 22px 24px; text-align: center;
       box-shadow: 0 0 36px rgba(0, 255, 255, 0.18);
@@ -94,6 +94,22 @@
     #startMpBtn:disabled { opacity: 0.5; cursor: not-allowed; }
     #statusMsg { font-size: 12px; color: #ffeb3b; min-height: 18px; margin-top: 6px; }
 
+    /* 連線房間成員清單 */
+    #roomPlayersBox {
+      display: none; margin-top: 10px; padding: 10px 12px;
+      background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(0, 255, 255, 0.32);
+      border-radius: 12px; text-align: left;
+    }
+    .rp-title { font-size: 12px; font-weight: bold; color: #00ffff; margin-bottom: 6px; display: flex; justify-content: space-between; }
+    .rp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .rp-slot {
+      padding: 6px 10px; border-radius: 8px; font-size: 12px;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      display: flex; align-items: center; gap: 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+    }
+    .rp-slot.host { border-color: rgba(255, 235, 59, 0.55); color: #ffeb3b; }
+    .rp-slot.empty { color: #64748b; border-style: dashed; }
+
     /* 遊戲畫布與 HUD */
     #gameCanvas { display: block; width: 100vw; height: 100vh; }
     #hud { display: none; position: fixed; inset: 0; pointer-events: none; z-index: 10; }
@@ -127,12 +143,20 @@
       opacity: 0; transition: opacity 0.08s, transform 0.08s;
       letter-spacing: 1px;
     }
-    #rivalBox {
-      display: none; position: absolute; top: 64px; right: 16px;
-      background: rgba(15,23,42,0.84); border: 1px solid #ff2e63;
-      border-radius: 10px; padding: 8px 14px; font-size: 13px; text-align: right;
-      box-shadow: 0 0 16px rgba(255,46,99,0.25);
+    /* 右側多人即時 Combo 與分數欄 */
+    #rivalListBox {
+      display: none; position: absolute; top: 68px; right: 16px;
+      width: 175px; display: none; flex-direction: column; gap: 8px;
     }
+    .rv-card {
+      background: rgba(15,23,42,0.86); border: 1px solid rgba(255,46,99,0.65);
+      border-radius: 10px; padding: 8px 12px; text-align: right;
+      box-shadow: 0 0 14px rgba(255,46,99,0.2);
+    }
+    .rv-name { font-size: 11px; color: #ff6b9d; font-weight: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rv-combo { font-size: 18px; font-weight: 900; color: #ffeb3b; line-height: 1.2; }
+    .rv-score { font-size: 11px; color: #cbd5e1; }
+
     #exitPlayBtn {
       pointer-events: auto; position: absolute; top: 58px; left: 16px;
       padding: 6px 12px; font-size: 12px; font-weight: bold;
@@ -145,9 +169,27 @@
       background: rgba(0,0,0,0.8); align-items: center; justify-content: center; padding: 20px;
       backdrop-filter: blur(5px);
     }
-    .rank-big { font-size: 62px; font-weight: 900; color: #ffeb3b; text-shadow: 0 0 26px rgba(255,235,59,0.75); margin: 6px 0; }
-    .res-stats { font-size: 14px; line-height: 1.9; color: #cbd5e1; margin: 10px 0 16px; }
+    .rank-big { font-size: 56px; font-weight: 900; color: #ffeb3b; text-shadow: 0 0 26px rgba(255,235,59,0.75); margin: 4px 0; }
+    .res-stats { font-size: 13px; line-height: 1.85; color: #cbd5e1; margin: 8px 0 12px; }
     .res-stats b { color: #00ffff; }
+
+    /* 多人結算排行榜 */
+    #mpLeaderboard {
+      display: none; margin: 10px 0 14px; text-align: left;
+      background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(0,255,255,0.3);
+      border-radius: 12px; padding: 10px 12px;
+    }
+    .lb-title { font-size: 12px; font-weight: bold; color: #00ffff; margin-bottom: 6px; text-align: center; }
+    .lb-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 8px; border-radius: 8px; font-size: 12px; margin-bottom: 4px;
+      background: rgba(255,255,255,0.05);
+    }
+    .lb-row.me { border: 1px solid rgba(0, 230, 118, 0.55); background: rgba(0, 230, 118, 0.08); }
+    .lb-rank { font-weight: 900; color: #ffeb3b; width: 22px; }
+    .lb-name { flex: 1; font-weight: bold; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lb-score { text-align: right; color: #00ffff; font-weight: bold; }
+    .lb-sub { font-size: 10px; color: #94a3b8; font-weight: normal; }
 
     /* 跨站邀請彈窗 */
     #hubInvToastBox { position: fixed; bottom: 20px; right: 20px; z-index: 99; display: flex; flex-direction: column; gap: 10px; max-width: 290px; }
@@ -174,10 +216,7 @@
       <div id="scoreTxt">000000</div>
       <div id="songHudName" style="font-size:12px; color:#94a3b8;">--</div>
     </div>
-    <div id="rivalBox">
-      <div style="color:#ff6b9d; font-size:11px;">對手即時分數</div>
-      <div id="rivalScore" style="font-size:18px; font-weight:bold; color:#fff;">0</div>
-    </div>
+    <div id="rivalListBox"></div>
     <div id="comboBox"><div id="comboNum">0</div><div id="comboLbl">COMBO</div></div>
     <div id="judgeTxt">PERFECT</div>
   </div>
@@ -197,11 +236,20 @@
       <button class="btn-primary" id="startSoloBtn" type="button">▶ 開始單人演奏</button>
 
       <div class="btn-row">
-        <button class="btn-sec" id="hostBtn" type="button">建立對戰房</button>
+        <button class="btn-sec" id="hostBtn" type="button">建立對戰房 (最多4人)</button>
         <input id="joinId" placeholder="4 位房號" maxlength="4" />
         <button class="btn-sec" id="joinBtn" type="button">加入</button>
       </div>
-      <button id="startMpBtn" type="button" disabled style="display:none; width:100%; background:#00e676; color:#070a14; font-weight:bold; cursor:pointer; margin-top:6px;">🚀 等待好友連線中...</button>
+
+      <div id="roomPlayersBox">
+        <div class="rp-title">
+          <span>👥 房間成員</span>
+          <span id="roomCountTxt">1 / 4</span>
+        </div>
+        <div class="rp-grid" id="roomPlayersGrid"></div>
+      </div>
+
+      <button id="startMpBtn" type="button" disabled style="display:none; width:100%; background:#00e676; color:#070a14; font-weight:bold; cursor:pointer; margin-top:8px;">🚀 等待好友連線中...</button>
       <div id="statusMsg">尚未連線</div>
     </div>
   </div>
@@ -211,6 +259,10 @@
       <h2 style="color:#00ffff;">演奏結算</h2>
       <div class="rank-big" id="resRank">S</div>
       <div class="res-stats" id="resStats"></div>
+      <div id="mpLeaderboard">
+        <div class="lb-title">🏆 全員對戰成績</div>
+        <div id="lbRows"></div>
+      </div>
       <div id="resSyncNote" style="font-size:12px; color:#00e676; margin-bottom:12px;"></div>
       <div class="btn-row">
         <button class="btn-sec" id="retryBtn" type="button">再玩一次</button>
@@ -228,15 +280,17 @@
     };
     const LANE_KEYS = ['KeyD', 'KeyF', 'KeyJ', 'KeyK'];
     const LANE_LABELS = ['D', 'F', 'J', 'K'];
+    const MAX_PLAYERS = 4;
 
     // ========= 雲端帳號讀取 (?user=xxx) =========
     const params = new URLSearchParams(window.location.search);
     const cloudUser = (params.get('user') || localStorage.getItem('hub_user') || '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+    const myDisplayName = cloudUser || ('玩家' + Math.floor(100 + Math.random() * 900));
     if (cloudUser) {
       localStorage.setItem('hub_user', cloudUser);
       document.getElementById('cloudBadge').textContent = `☁ 雲端帳號：${cloudUser}（自動同步戰績與 XP）`;
     } else {
-      document.getElementById('cloudBadge').textContent = '本機訪客模式（從總站登入可同步戰績）';
+      document.getElementById('cloudBadge').textContent = `訪客名稱：${myDisplayName}（從總站登入可同步戰績）`;
     }
 
     // ========= 3 首內建合成器曲目 =========
@@ -296,7 +350,7 @@
         }
         step++;
       }
-      return chart.map((n, i) => ({ ...n, id: i, hit: false, missed: false, holding: false }));
+      return chart.map((n, i) => ({ ...n, id: i, hit: false, missed: false, holding: false, holdTickAcc: 0 }));
     }
 
     // ========= Web Audio 節拍合成器 =========
@@ -332,43 +386,43 @@
       osc.start(now); osc.stop(now + 0.1);
     }
 
-    // ========= 視覺特效（星空背景 + 擊中粒子 + 判定線波紋）=========
+    // ========= 視覺特效（穩定不閃爍背景 + 星空 + 擊中粒子）=========
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
     let W = canvas.width = window.innerWidth, H = canvas.height = window.innerHeight;
     window.addEventListener('resize', () => { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; });
 
-    const bgStars = Array.from({ length: 65 }, () => ({
-      x: Math.random(), y: Math.random(), r: 0.8 + Math.random() * 1.8, s: 0.02 + Math.random() * 0.05
+    const bgStars = Array.from({ length: 60 }, () => ({
+      x: Math.random(), y: Math.random(), r: 0.8 + Math.random() * 1.6, s: 0.02 + Math.random() * 0.04
     }));
     const particles = [];
     const ripples = [];
     function spawnHitFx(x, y, color, isPerfect) {
-      ripples.push({ x, y, r: 10, maxR: isPerfect ? 68 : 48, alpha: 0.9, color });
-      const n = isPerfect ? 14 : 8;
+      ripples.push({ x, y, r: 10, maxR: isPerfect ? 64 : 46, alpha: 0.85, color });
+      const n = isPerfect ? 12 : 7;
       for (let i = 0; i < n; i++) {
         const ang = (Math.PI * 2 * i) / n + Math.random() * 0.35;
-        const spd = 120 + Math.random() * 180;
+        const spd = 120 + Math.random() * 160;
         particles.push({
           x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 40,
-          life: 0.38 + Math.random() * 0.16, maxLife: 0.54, color, size: 2.5 + Math.random() * 3
+          life: 0.34 + Math.random() * 0.14, maxLife: 0.48, color, size: 2.2 + Math.random() * 2.5
         });
       }
     }
 
     let isPlaying = false, isMp = false, startAudioT = 0, lastBeatIdx = -1;
-    let beatPulse = 0;
     let chart = [], score = 0, combo = 0, maxCombo = 0;
-    let counts = { perfect: 0, great: 0, good: 0, miss: 0 };
+    let counts = { perfect: 0, great: 0, good: 0, bad: 0, miss: 0 };
     const laneDown = [false, false, false, false];
     const laneFlash = [0, 0, 0, 0];
-    let judgeTimer = 0, rivalScore = 0;
+    let judgeTimer = 0;
     let lastFrameTime = performance.now();
+    let lastStateSyncMs = 0;
 
     function getTrackGeom() {
       const topY = H * 0.14;
       const judgeY = H * 0.84;
-      const bottomW = Math.min(W * 0.92, 560);
+      const bottomW = Math.min(W * 0.88, 540);
       const topW = bottomW * 0.32;
       const cx = W / 2;
       return { topY, judgeY, bottomW, topW, cx };
@@ -384,25 +438,31 @@
       return { x, y, laneW, scale: 0.32 + 0.68 * p };
     }
 
-    function showJudge(text, color) {
-      const el = document.getElementById('judgeTxt');
-      el.textContent = text; el.style.color = color; el.style.opacity = '1';
-      el.style.transform = 'translateX(-50%) scale(1.12)';
-      setTimeout(() => { el.style.transform = 'translateX(-50%) scale(1)'; }, 60);
-      judgeTimer = 0.48;
-
+    function updateComboUI(pop = true) {
       const cb = document.getElementById('comboBox');
       if (combo > 0) {
         cb.style.opacity = '1';
         document.getElementById('comboNum').textContent = combo;
-        cb.classList.add('pop');
-        setTimeout(() => cb.classList.remove('pop'), 70);
+        if (pop) {
+          cb.classList.add('pop');
+          setTimeout(() => cb.classList.remove('pop'), 65);
+        }
       } else {
         cb.style.opacity = '0';
       }
       document.getElementById('scoreTxt').textContent = String(score).padStart(6, '0');
     }
 
+    function showJudge(text, color, popCombo = true) {
+      const el = document.getElementById('judgeTxt');
+      el.textContent = text; el.style.color = color; el.style.opacity = '1';
+      el.style.transform = 'translateX(-50%) scale(1.1)';
+      setTimeout(() => { el.style.transform = 'translateX(-50%) scale(1)'; }, 60);
+      judgeTimer = 0.48;
+      updateComboUI(popCombo);
+    }
+
+    // 判定標準：PERFECT / GREAT / NICE（維持 Combo）；BAD / MISS（斷 Combo）
     function triggerLane(lane) {
       if (!isPlaying) return;
       laneDown[lane] = true; laneFlash[lane] = 1.0;
@@ -411,24 +471,35 @@
       for (const n of chart) {
         if (n.hit || n.missed || n.lane !== lane) continue;
         const diff = Math.abs(n.time - nowT);
-        if (diff < 0.22 && diff < bestDiff) { best = n; bestDiff = diff; }
+        if (diff < 0.23 && diff < bestDiff) { best = n; bestDiff = diff; }
       }
       if (!best) return;
       best.hit = true;
-      if (best.type === 'hold') best.holding = true;
 
-      let judge = 'GOOD', pts = 150, col = '#00e676';
-      if (bestDiff <= 0.065) { judge = 'PERFECT'; pts = 350; col = '#ffeb3b'; counts.perfect++; }
-      else if (bestDiff <= 0.13) { judge = 'GREAT'; pts = 250; col = '#00ffff'; counts.great++; }
-      else { counts.good++; }
+      let judge = 'BAD', pts = 60, col = '#ff9f43', keepCombo = false;
+      if (bestDiff <= 0.065) { judge = 'PERFECT'; pts = 350; col = '#ffeb3b'; counts.perfect++; keepCombo = true; }
+      else if (bestDiff <= 0.12) { judge = 'GREAT'; pts = 260; col = '#00ffff'; counts.great++; keepCombo = true; }
+      else if (bestDiff <= 0.175) { judge = 'NICE'; pts = 160; col = '#00e676'; counts.good++; keepCombo = true; }
+      else { judge = 'BAD'; pts = 60; col = '#ff9f43'; counts.bad++; keepCombo = false; }
 
-      combo++; if (combo > maxCombo) maxCombo = combo;
+      if (best.type === 'hold' && keepCombo) {
+        best.holding = true;
+        best.holdTickAcc = 0;
+      }
+
+      if (keepCombo) {
+        combo++;
+        if (combo > maxCombo) maxCombo = combo;
+      } else {
+        combo = 0; // NICE 以下斷 Combo
+      }
+
       score += pts + Math.min(200, combo * 4);
       const pj = project(lane, 1);
       spawnHitFx(pj.x, pj.y, col, judge === 'PERFECT');
       playHitSfx(best.type, judge);
-      showJudge(judge, col);
-      if (isMp) sendNet({ type: 'score', score });
+      showJudge(judge, col, keepCombo);
+      if (isMp) broadcastState();
     }
 
     function releaseLane(lane) {
@@ -437,9 +508,12 @@
       for (const n of chart) {
         if (n.lane === lane && n.holding) {
           n.holding = false;
-          // 長按提前太早放開視為未完成
           if (nowT < n.time + n.dur - 0.2) {
             n.missed = true;
+            combo = 0;
+            counts.miss++;
+            showJudge('MISS', '#ff5252', false);
+            if (isMp) broadcastState();
           }
         }
       }
@@ -493,38 +567,65 @@
       isMp = mp;
       getAudio();
       chart = generateChart(selectedSong);
-      score = 0; combo = 0; maxCombo = 0; rivalScore = 0; lastBeatIdx = -1; beatPulse = 0;
+      score = 0; combo = 0; maxCombo = 0; lastBeatIdx = -1;
       particles.length = 0; ripples.length = 0;
-      counts = { perfect: 0, great: 0, good: 0, miss: 0 };
+      counts = { perfect: 0, great: 0, good: 0, bad: 0, miss: 0 };
+      Object.values(playersState).forEach(p => { p.score = 0; p.combo = 0; p.maxCombo = 0; p.acc = '0.0'; p.rank = '-'; p.finished = false; });
+
       document.getElementById('lobby').style.display = 'none';
       document.getElementById('resultModal').style.display = 'none';
       document.getElementById('hud').style.display = 'block';
-      document.getElementById('rivalBox').style.display = mp ? 'block' : 'none';
-      document.getElementById('rivalScore').textContent = '0';
+      document.getElementById('rivalListBox').style.display = mp ? 'flex' : 'none';
       document.getElementById('songHudName').textContent = `${selectedSong.title} [${selectedSong.diff}]`;
       document.getElementById('scoreTxt').textContent = '000000';
       document.getElementById('progressBar').style.width = '0%';
       document.getElementById('comboBox').style.opacity = '0';
+      renderRivalCombos();
       startAudioT = getAudio().currentTime;
       lastFrameTime = performance.now();
       isPlaying = true;
+    }
+
+    function renderLeaderboard() {
+      const box = document.getElementById('mpLeaderboard');
+      if (!isMp) { box.style.display = 'none'; return; }
+      box.style.display = 'block';
+      const list = Object.entries(playersState).map(([id, p]) => ({ id, ...p }));
+      list.sort((a, b) => (b.score || 0) - (a.score || 0));
+      document.getElementById('lbRows').innerHTML = list.map((p, idx) => `
+        <div class="lb-row ${p.id === myPlayerId ? 'me' : ''}">
+          <span class="lb-rank">#${idx + 1}</span>
+          <span class="lb-name">${p.name}${p.id === myPlayerId ? ' (你)' : ''}</span>
+          <span class="lb-score">
+            ${p.score || 0} <span style="color:#ffeb3b;">(${p.rank || '演奏中'})</span>
+            <div class="lb-sub">Max Combo ${p.maxCombo || 0} · ${p.acc || '0.0'}%</div>
+          </span>
+        </div>
+      `).join('');
     }
 
     async function finishSong() {
       isPlaying = false;
       document.getElementById('hud').style.display = 'none';
       const total = chart.length || 1;
-      const acc = (((counts.perfect + counts.great * 0.75 + counts.good * 0.45) / total) * 100).toFixed(1);
-      const isFc = counts.miss === 0;
+      const accVal = (((counts.perfect + counts.great * 0.78 + counts.good * 0.55 + counts.bad * 0.25) / total) * 100);
+      const acc = Math.min(100, accVal).toFixed(1);
+      const isFc = counts.miss === 0 && counts.bad === 0;
       let rank = 'C';
       if (acc >= 95) rank = 'S'; else if (acc >= 86) rank = 'A'; else if (acc >= 72) rank = 'B';
 
-      document.getElementById('resRank').textContent = isFc ? `${rank} (FC!)` : rank;
+      const myRankStr = isFc ? `${rank} (FC!)` : rank;
+      document.getElementById('resRank').textContent = myRankStr;
       document.getElementById('resStats').innerHTML =
         `曲目：<b>${selectedSong.title}</b> (${selectedSong.diff})<br>` +
-        `總分：<b>${score}</b>　準確度：<b>${acc}%</b><br>` +
-        `最大連擊：<b>${maxCombo}</b><br>` +
-        `PERFECT ${counts.perfect} / GREAT ${counts.great} / GOOD ${counts.good} / MISS ${counts.miss}`;
+        `總分：<b>${score}</b>　準確度：<b>${acc}%</b>　最大連擊：<b>${maxCombo}</b><br>` +
+        `PERFECT ${counts.perfect} / GREAT ${counts.great} / NICE ${counts.good} / BAD ${counts.bad} / MISS ${counts.miss}`;
+
+      if (playersState[myPlayerId]) {
+        Object.assign(playersState[myPlayerId], { score, combo, maxCombo, acc, rank: myRankStr, finished: true });
+      }
+      if (isMp) broadcastResult({ score, maxCombo, acc, rank: myRankStr });
+      renderLeaderboard();
       document.getElementById('resultModal').style.display = 'flex';
 
       const noteEl = document.getElementById('resSyncNote');
@@ -547,7 +648,17 @@
     }
 
     document.getElementById('startSoloBtn').addEventListener('click', () => startSong(false));
-    document.getElementById('retryBtn').addEventListener('click', () => startSong(isMp));
+    document.getElementById('retryBtn').addEventListener('click', () => {
+      if (isMp && isHost) {
+        sendToAll({ type: 'start', songId: selectedSong.id });
+        startSong(true);
+      } else if (!isMp) {
+        startSong(false);
+      } else {
+        document.getElementById('resultModal').style.display = 'none';
+        document.getElementById('lobby').style.display = 'flex';
+      }
+    });
     document.getElementById('backLobbyBtn').addEventListener('click', () => {
       document.getElementById('resultModal').style.display = 'none';
       document.getElementById('lobby').style.display = 'flex';
@@ -558,69 +669,189 @@
       document.getElementById('lobby').style.display = 'flex';
     });
 
-    // ========= 多人 PK (PeerJS，含 destroy 防衝突與防呆) =========
-    let peer = null, conn = null, activeRoom = '';
+    // ========= 最多 4 人連線系統 (PeerJS 星狀拓撲) =========
+    let peer = null, isHost = false, activeRoom = '';
+    let hostConn = null;          // 房客連向房主
+    const guestConns = {};        // 房主連向各位房客 { peerId: conn }
+    const myPlayerId = 'p_' + Math.random().toString(36).slice(2, 8);
+    let playersState = {};        // { id: { name, isHost, score, combo, maxCombo, acc, rank, finished } }
+
     const statusMsg = document.getElementById('statusMsg');
     const startMpBtn = document.getElementById('startMpBtn');
 
+    function initSelfState(hostFlag) {
+      playersState = {};
+      playersState[myPlayerId] = { name: myDisplayName, isHost: hostFlag, score: 0, combo: 0, maxCombo: 0, acc: '0.0', rank: '-', finished: false };
+    }
     function resetPeer() {
       if (peer) { try { peer.destroy(); } catch {} peer = null; }
-      conn = null;
+      hostConn = null;
+      Object.keys(guestConns).forEach(k => delete guestConns[k]);
     }
-    function sendNet(d) { if (conn && conn.open) conn.send(d); }
-    function bindConn(c) {
-      conn = c;
-      c.on('data', d => {
-        if (d.type === 'start') { selectedSong = SONGS.find(s => s.id === d.songId) || SONGS[0]; startSong(true); }
-        else if (d.type === 'score') { rivalScore = d.score; document.getElementById('rivalScore').textContent = rivalScore; }
-      });
-      c.on('close', () => {
-        statusMsg.textContent = '對手已斷線';
-        startMpBtn.disabled = true;
-        startMpBtn.textContent = '🚀 等待好友連線中...';
-      });
+    function sendToAll(data) {
+      if (isHost) {
+        Object.values(guestConns).forEach(c => { if (c && c.open) c.send(data); });
+      } else if (hostConn && hostConn.open) {
+        hostConn.send(data);
+      }
     }
+    function broadcastState() {
+      if (playersState[myPlayerId]) {
+        playersState[myPlayerId].score = score;
+        playersState[myPlayerId].combo = combo;
+        playersState[myPlayerId].maxCombo = maxCombo;
+      }
+      sendToAll({ type: 'state', id: myPlayerId, score, combo, maxCombo });
+      renderRivalCombos();
+    }
+    function broadcastResult(res) {
+      sendToAll({ type: 'result', id: myPlayerId, ...res });
+    }
+    function renderRoomPlayers() {
+      const box = document.getElementById('roomPlayersBox');
+      const grid = document.getElementById('roomPlayersGrid');
+      const countTxt = document.getElementById('roomCountTxt');
+      const list = Object.values(playersState);
+      if (!activeRoom || list.length === 0) { box.style.display = 'none'; return; }
+      box.style.display = 'block';
+      countTxt.textContent = `${list.length} / ${MAX_PLAYERS}`;
+      let html = list.map(p => `
+        <div class="rp-slot ${p.isHost ? 'host' : ''}">
+          ${p.isHost ? '👑' : '🎵'} ${p.name}
+        </div>
+      `).join('');
+      for (let i = list.length; i < MAX_PLAYERS; i++) {
+        html += `<div class="rp-slot empty">＋ 等待加入...</div>`;
+      }
+      grid.innerHTML = html;
+
+      if (isHost) {
+        const guestCount = Object.keys(guestConns).length;
+        startMpBtn.disabled = guestCount === 0;
+        startMpBtn.textContent = guestCount > 0 ? `🚀 開始 ${list.length} 人 PK` : '🚀 等待好友連線中...';
+      }
+    }
+    function renderRivalCombos() {
+      const box = document.getElementById('rivalListBox');
+      if (!isMp) { box.style.display = 'none'; return; }
+      const rivals = Object.entries(playersState).filter(([id]) => id !== myPlayerId);
+      box.innerHTML = rivals.map(([, p]) => `
+        <div class="rv-card">
+          <div class="rv-name">${p.name}</div>
+          <div class="rv-combo">${p.combo || 0} <span style="font-size:10px; color:#fff;">COMBO</span></div>
+          <div class="rv-score">${p.score || 0} 分</div>
+        </div>
+      `).join('');
+    }
+    function syncPlayersRosterToGuests() {
+      if (isHost) sendToAll({ type: 'roster', players: playersState });
+    }
+
+    function handleIncoming(msg, fromConn) {
+      if (msg.type === 'join' && isHost) {
+        if (Object.keys(playersState).length >= MAX_PLAYERS) {
+          fromConn.send({ type: 'full' });
+          setTimeout(() => fromConn.close(), 200);
+          return;
+        }
+        playersState[msg.id] = { name: msg.name, isHost: false, score: 0, combo: 0, maxCombo: 0, acc: '0.0', rank: '-', finished: false };
+        guestConns[msg.id] = fromConn;
+        syncPlayersRosterToGuests();
+        renderRoomPlayers();
+        statusMsg.innerHTML = `房號 <b style="color:#00ffff;">${activeRoom}</b> — 目前 ${Object.keys(playersState).length}/${MAX_PLAYERS} 人`;
+      } else if (msg.type === 'roster' && !isHost) {
+        playersState = msg.players || {};
+        renderRoomPlayers();
+        renderRivalCombos();
+      } else if (msg.type === 'full') {
+        statusMsg.textContent = '房間已滿（最多 4 人）！';
+        resetPeer();
+      } else if (msg.type === 'start') {
+        selectedSong = SONGS.find(s => s.id === msg.songId) || SONGS[0];
+        startSong(true);
+      } else if (msg.type === 'state') {
+        if (playersState[msg.id]) {
+          playersState[msg.id].score = msg.score;
+          playersState[msg.id].combo = msg.combo;
+          playersState[msg.id].maxCombo = msg.maxCombo;
+        }
+        if (isHost) sendToAll(msg); // 轉發給其他房客
+        renderRivalCombos();
+      } else if (msg.type === 'result') {
+        if (playersState[msg.id]) {
+          Object.assign(playersState[msg.id], {
+            score: msg.score, maxCombo: msg.maxCombo, acc: msg.acc, rank: msg.rank, finished: true
+          });
+        }
+        if (isHost) sendToAll(msg);
+        if (document.getElementById('resultModal').style.display === 'flex') renderLeaderboard();
+      }
+    }
+
     document.getElementById('hostBtn').addEventListener('click', () => {
       resetPeer();
+      isHost = true;
       activeRoom = Math.floor(1000 + Math.random() * 9000).toString();
+      initSelfState(true);
+      renderRoomPlayers();
+
       peer = new Peer('sekai-' + activeRoom);
       startMpBtn.style.display = 'block';
       startMpBtn.disabled = true;
       startMpBtn.textContent = '🚀 等待好友連線中...';
       peer.on('open', () => {
-        statusMsg.innerHTML = `房號：<b style="color:#00ffff; font-size:16px;">${activeRoom}</b>（等待好友加入）`;
+        statusMsg.innerHTML = `房號：<b style="color:#00ffff; font-size:16px;">${activeRoom}</b>（最多 4 人）`;
       });
       peer.on('error', () => { statusMsg.textContent = '建立房間失敗，請再試一次'; });
       peer.on('connection', c => {
-        bindConn(c);
-        statusMsg.innerHTML = `房號 <b>${activeRoom}</b> — 好友已連線！可以開始 PK`;
-        startMpBtn.disabled = false;
-        startMpBtn.textContent = '🚀 開始多人 PK';
+        let joinedId = '';
+        c.on('data', d => {
+          if (d.type === 'join') joinedId = d.id;
+          handleIncoming(d, c);
+        });
+        c.on('close', () => {
+          if (joinedId && playersState[joinedId]) {
+            delete playersState[joinedId];
+            delete guestConns[joinedId];
+            syncPlayersRosterToGuests();
+            renderRoomPlayers();
+            renderRivalCombos();
+          }
+        });
       });
     });
+
     document.getElementById('joinBtn').addEventListener('click', () => {
       const code = document.getElementById('joinId').value.trim();
       if (!/^\d{4}$/.test(code)) { statusMsg.textContent = '請輸入 4 位數房號'; return; }
       resetPeer();
+      isHost = false;
       activeRoom = code;
+      initSelfState(false);
       startMpBtn.style.display = 'none';
       peer = new Peer();
       statusMsg.textContent = `正在連線至房間 #${code}...`;
       peer.on('open', () => {
         const c = peer.connect('sekai-' + code);
-        c.on('open', () => { statusMsg.textContent = `已連線至房間 #${code}，等待房主開始...`; });
+        hostConn = c;
+        c.on('open', () => {
+          c.send({ type: 'join', id: myPlayerId, name: myDisplayName });
+          statusMsg.textContent = `已連線至房間 #${code}，等待房主開始...`;
+        });
+        c.on('data', d => handleIncoming(d, c));
         c.on('error', () => { statusMsg.textContent = '連線失敗，請確認房號是否正確'; });
-        bindConn(c);
+        c.on('close', () => { statusMsg.textContent = '與房主的連線已中斷'; });
       });
       peer.on('error', () => { statusMsg.textContent = '連線錯誤，請確認房號與網路'; });
     });
+
     startMpBtn.addEventListener('click', () => {
-      if (!conn || !conn.open) return;
-      sendNet({ type: 'start', songId: selectedSong.id });
+      if (!isHost || Object.keys(guestConns).length === 0) return;
+      sendToAll({ type: 'start', songId: selectedSong.id });
       startSong(true);
     });
 
-    // 自動帶入 ?room=XXXX（嚴格檢查 4 碼數字）
+    // 自動帶入 ?room=XXXX
     const autoRoom = (params.get('room') || '').trim();
     if (/^\d{4}$/.test(autoRoom)) {
       window.addEventListener('load', () => {
@@ -629,7 +860,7 @@
       });
     }
 
-    // ========= 跨站好友邀請（含錯誤處理）=========
+    // ========= 跨站好友邀請 =========
     const invBtn = document.getElementById('hubInvBtn');
     const invPanel = document.getElementById('hubInvPanel');
     const toastBox = document.getElementById('hubInvToastBox');
@@ -684,23 +915,23 @@
       pollInv(); setInterval(pollInv, 6000);
     }
 
-    // ========= 畫面渲染迴圈（時間差計算 + 節拍脈動 + 粒子特效）=========
+    // ========= 畫面渲染迴圈（背景穩定不閃爍 + 綠條持續加 Combo）=========
     function draw(nowMs) {
       requestAnimationFrame(draw);
       const dtFrame = Math.min(0.08, Math.max(0.001, (nowMs - lastFrameTime) / 1000));
       lastFrameTime = nowMs;
 
-      // 動態漸層背景
+      // 穩定漸層背景（不隨節拍閃爍）
       const bgGrad = ctx.createRadialGradient(W / 2, H * 0.25, 20, W / 2, H * 0.5, Math.max(W, H) * 0.8);
-      bgGrad.addColorStop(0, beatPulse > 0.05 ? `rgba(30, 27, 75, ${0.85 + beatPulse * 0.15})` : '#131633');
+      bgGrad.addColorStop(0, '#131633');
       bgGrad.addColorStop(1, '#050711');
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, W, H);
 
       // 流動星空粒子
-      ctx.fillStyle = 'rgba(0, 255, 255, 0.45)';
+      ctx.fillStyle = 'rgba(0, 255, 255, 0.4)';
       for (const st of bgStars) {
-        st.y += st.s * dtFrame * (isPlaying ? 1.8 : 0.6);
+        st.y += st.s * dtFrame * (isPlaying ? 1.5 : 0.6);
         if (st.y > 1) { st.y = 0; st.x = Math.random(); }
         ctx.beginPath();
         ctx.arc(st.x * W, st.y * H, st.r, 0, Math.PI * 2);
@@ -715,17 +946,14 @@
       const beatLen = 60 / selectedSong.bpm;
       const beatIdx = Math.floor(nowT / beatLen);
       if (beatIdx >= 0 && beatIdx !== lastBeatIdx) {
-        // 避免切分頁回來補發過多節拍，只觸發最新一拍
         lastBeatIdx = beatIdx;
-        beatPulse = 1.0;
         playBeatSound(beatIdx % 2 === 0, selectedSong.notes[beatIdx % 4]);
       }
-      if (beatPulse > 0) beatPulse = Math.max(0, beatPulse - dtFrame * 4.5);
 
       const { topY, judgeY, bottomW, topW, cx } = getTrackGeom();
       // 軌道背景梯形
       const grad = ctx.createLinearGradient(0, topY, 0, judgeY + 30);
-      grad.addColorStop(0, 'rgba(15, 23, 42, 0.25)');
+      grad.addColorStop(0, 'rgba(15, 23, 42, 0.28)');
       grad.addColorStop(1, 'rgba(15, 23, 42, 0.92)');
       ctx.fillStyle = grad;
       ctx.beginPath();
@@ -759,7 +987,7 @@
           ctx.closePath(); ctx.fill();
         }
       }
-      ctx.strokeStyle = `rgba(0, 255, 255, ${0.28 + beatPulse * 0.25})`;
+      ctx.strokeStyle = 'rgba(0, 255, 255, 0.34)';
       ctx.lineWidth = 2;
       for (let i = 0; i <= 4; i++) {
         const tx = cx - topW / 2 + (topW / 4) * i;
@@ -767,10 +995,10 @@
         ctx.beginPath(); ctx.moveTo(tx, topY); ctx.lineTo(bx, judgeY + 36); ctx.stroke();
       }
 
-      // 判定線（隨節拍發光脈動）
+      // 穩定發光的判定線
       ctx.save();
       ctx.shadowColor = '#00ffff';
-      ctx.shadowBlur = 10 + beatPulse * 14;
+      ctx.shadowBlur = 12;
       ctx.strokeStyle = '#00ffff';
       ctx.lineWidth = 4;
       ctx.beginPath(); ctx.moveTo(cx - bottomW / 2, judgeY); ctx.lineTo(cx + bottomW / 2, judgeY); ctx.stroke();
@@ -782,7 +1010,7 @@
         ctx.fillText(LANE_LABELS[i], pb.x, judgeY + 26);
       }
 
-      // 繪製音符（長按條先夾在 [0, 1] 範圍內避免跑版）
+      // 繪製音符（綠鍵長按期間每 0.14 秒持續 +1 Combo 並加分）
       const approach = 1.45;
       for (const n of chart) {
         if (n.hit && !n.holding) continue;
@@ -791,12 +1019,26 @@
 
         if (n.holding) {
           if (nowT >= n.time + n.dur) { n.holding = false; continue; }
-          score += Math.round(dtFrame * 300); // 固定每秒 300 分，不受螢幕更新率影響
-          document.getElementById('scoreTxt').textContent = String(score).padStart(6, '0');
-          if (isMp && Math.random() < 0.15) sendNet({ type: 'score', score });
-        } else if (dt < -0.22) {
+          score += Math.round(dtFrame * 300);
+          n.holdTickAcc += dtFrame;
+          if (n.holdTickAcc >= 0.14) {
+            n.holdTickAcc -= 0.14;
+            combo++;
+            if (combo > maxCombo) maxCombo = combo;
+            updateComboUI(true);
+            const pj = project(n.lane, 1);
+            spawnHitFx(pj.x, pj.y, '#00e676', false);
+          } else {
+            document.getElementById('scoreTxt').textContent = String(score).padStart(6, '0');
+          }
+          if (isMp && nowMs - lastStateSyncMs > 180) {
+            lastStateSyncMs = nowMs;
+            broadcastState();
+          }
+        } else if (dt < -0.23) {
           n.missed = true; combo = 0; counts.miss++;
-          showJudge('MISS', '#ff5252');
+          showJudge('MISS', '#ff5252', false);
+          if (isMp) broadcastState();
           continue;
         }
 
@@ -810,7 +1052,7 @@
           if (clampedHead > clampedTail) {
             const pHead = project(n.lane, clampedHead);
             const pTail = project(n.lane, clampedTail);
-            ctx.fillStyle = n.holding ? 'rgba(0, 255, 170, 0.78)' : 'rgba(0, 230, 118, 0.5)';
+            ctx.fillStyle = n.holding ? 'rgba(0, 255, 170, 0.8)' : 'rgba(0, 230, 118, 0.52)';
             ctx.beginPath();
             ctx.moveTo(pTail.x - pTail.laneW * 0.34, pTail.y); ctx.lineTo(pTail.x + pTail.laneW * 0.34, pTail.y);
             ctx.lineTo(pHead.x + pHead.laneW * 0.34, pHead.y); ctx.lineTo(pHead.x - pHead.laneW * 0.34, pHead.y);
@@ -832,7 +1074,7 @@
         }
       }
 
-      // 繪製擊中波紋
+      // 擊中波紋
       for (let i = ripples.length - 1; i >= 0; i--) {
         const rp = ripples[i];
         rp.r += dtFrame * 220;
@@ -845,7 +1087,7 @@
         ctx.globalAlpha = 1;
       }
 
-      // 繪製擊中爆發粒子
+      // 擊中爆發粒子
       for (let i = particles.length - 1; i >= 0; i--) {
         const pt = particles[i];
         pt.life -= dtFrame;
