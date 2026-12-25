@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#060913" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>霓虹節拍 SEKAI V5 — 雲端音樂遊戲</title>
+  <title>霓虹節拍 SEKAI V6 — 雲端音樂遊戲</title>
   <link id="pwaManifest" rel="manifest" href="" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
@@ -16,7 +16,6 @@
       touch-action: none;
     }
 
-    /* 左上角回到總站按鈕 */
     #backToHubBtn {
       position: fixed; top: 12px; left: 12px; z-index: 40;
       display: inline-flex; align-items: center; gap: 6px;
@@ -29,7 +28,6 @@
     }
     #backToHubBtn:hover { background: rgba(0, 210, 255, 0.22); transform: translateY(-1px); }
 
-    /* 右上角邀請好友按鈕 */
     #hubInvBtn {
       position: fixed; top: 12px; right: 12px; z-index: 45;
       padding: 6px 12px; border-radius: 999px; border: 1px solid #ff2e63;
@@ -49,7 +47,6 @@
     .hi-row button { padding: 4px 9px; border-radius: 6px; border: none; background: #00e676; color: #070a14; font-weight: bold; font-size: 11px; cursor: pointer; }
     .hi-row button:disabled { background: #64748b; color: #e2e8f0; cursor: default; }
 
-    /* 大廳介面 */
     #lobby {
       position: fixed; inset: 0; z-index: 20;
       background: radial-gradient(circle at 50% 25%, #1e1b4b 0%, #090d16 60%, #04060c 100%);
@@ -67,7 +64,6 @@
     #cloudBadge { font-size: 11px; color: #00e676; margin-bottom: 6px; }
     .hint { font-size: 11px; color: #94a3b8; margin-bottom: 8px; line-height: 1.45; }
 
-    /* 分頁標籤 */
     .tab-bar { display: flex; gap: 6px; margin-bottom: 10px; }
     .tab-btn {
       flex: 1; padding: 7px 6px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.14);
@@ -77,7 +73,6 @@
     .tab-page { display: none; }
     .tab-page.active { display: block; }
 
-    /* 選曲列表 */
     .song-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 9px; text-align: left; max-height: 220px; overflow-y: auto; padding-right: 2px; }
     .song-card {
       padding: 8px 11px; border-radius: 10px; cursor: pointer;
@@ -98,7 +93,6 @@
     .diff-badge.master { background: #a855f7; color: #fff; }
     .diff-badge.custom { background: #38bdf8; color: #070a14; }
 
-    /* 自訂匯入音樂與分享碼 */
     .import-box {
       background: rgba(168, 85, 247, 0.12); border: 1px dashed rgba(168, 85, 247, 0.55);
       border-radius: 10px; padding: 7px 10px; margin-bottom: 8px; font-size: 11px; color: #e9d5ff; text-align: left;
@@ -111,7 +105,6 @@
     .share-row { display: flex; gap: 6px; margin-top: 6px; }
     .share-row input { flex: 1; padding: 5px 8px; border-radius: 7px; font-size: 10.5px; background: #0f172a; color: #fff; border: 1px solid rgba(168,85,247,0.4); }
 
-    /* 挑戰模式與設定 */
     .settings-box {
       display: grid; grid-template-columns: 1fr 1fr; gap: 9px;
       background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(255,255,255,0.12);
@@ -127,7 +120,6 @@
     }
     .mod-chip.active { background: rgba(255, 235, 59, 0.2); border-color: #ffeb3b; color: #ffeb3b; }
 
-    /* 外觀商店 */
     .shop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; text-align: left; margin-bottom: 10px; }
     .shop-card {
       padding: 8px 10px; border-radius: 10px; background: rgba(15,23,42,0.78);
@@ -158,7 +150,6 @@
     .btn-ready.active { background: #ffeb3b; color: #070a14; }
     #statusMsg { font-size: 11px; color: #ffeb3b; min-height: 15px; margin-top: 5px; }
 
-    /* 連線房間成員清單 + 表情快捷訊息 */
     #roomPlayersBox {
       display: none; margin-top: 7px; padding: 8px 10px;
       background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(0, 255, 255, 0.32);
@@ -180,7 +171,6 @@
     .emote-btn { padding: 3px 8px; border-radius: 999px; font-size: 10.5px; background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); cursor: pointer; }
     #roomChatLog { font-size: 10.5px; color: #ffeb3b; margin-top: 4px; min-height: 15px; }
 
-    /* 總站單曲排行榜 */
     #hubRankBox {
       margin-top: 8px; padding: 7px 10px; background: rgba(15, 23, 42, 0.72);
       border: 1px solid rgba(255, 235, 59, 0.28); border-radius: 10px; text-align: left; font-size: 10.5px;
@@ -188,7 +178,6 @@
     .hr-title { color: #ffeb3b; font-weight: bold; margin-bottom: 3px; display: flex; justify-content: space-between; }
     .hr-row { display: flex; justify-content: space-between; padding: 2px 0; color: #cbd5e1; border-bottom: 1px solid rgba(255,255,255,0.05); }
 
-    /* 輪盤抽選 Modal */
     #rouletteModal {
       display: none; position: fixed; inset: 0; z-index: 60;
       background: rgba(4, 6, 15, 0.9); align-items: center; justify-content: center; flex-direction: column;
@@ -203,7 +192,6 @@
     #rouletteCanvas { width: 310px; height: 310px; border-radius: 50%; box-shadow: 0 0 32px rgba(0,255,255,0.45); }
     #rouletteStatus { font-size: 17px; font-weight: bold; color: #00ffff; text-shadow: 0 0 12px rgba(0,255,255,0.6); }
 
-    /* 遊戲畫布與 HUD */
     #gameCanvas { display: block; width: 100vw; height: 100vh; }
     #hud { display: none; position: fixed; inset: 0; pointer-events: none; z-index: 10; }
     #hudTop {
@@ -266,7 +254,6 @@
       background: rgba(255, 63, 52, 0.85); color: #fff; border-radius: 8px; cursor: pointer;
     }
 
-    /* 結算視窗 */
     #resultModal {
       display: none; position: fixed; inset: 0; z-index: 50;
       background: rgba(0,0,0,0.82); align-items: center; justify-content: center; padding: 18px;
@@ -338,7 +325,6 @@
     </div>
   </div>
 
-  <!-- 輪盤抽選 Modal -->
   <div id="rouletteModal">
     <div id="rouletteStatus">🎲 正在抽出本次演奏曲目...</div>
     <div id="rouletteWrap">
@@ -350,11 +336,11 @@
 
   <div id="lobby">
     <div class="panel">
-      <h1>🎵 霓虹節拍 SEKAI V5</h1>
+      <h1>🎵 霓虹節拍 SEKAI V6</h1>
       <div id="cloudBadge"></div>
       <p class="hint">
         電腦：<b>D / F / J / K</b> 或滑鼠點擊　手機：點擊或<b>上滑(黃鍵)</b><br>
-        內建 <b>10 首曲目</b> · 外觀商店 · 挑戰模式 · 輪盤保底加權
+        內建 <b>14 首曲譜</b>（含 Never Gonna Give You Up 全難度）· 動態打點 · 同步譜面
       </p>
 
       <div class="tab-bar">
@@ -363,7 +349,6 @@
         <button class="tab-btn" data-tab="setTab">⚙ 設定與分享</button>
       </div>
 
-      <!-- 分頁 1: 選曲與對戰 -->
       <div id="playTab" class="tab-page active">
         <div class="song-list" id="songList"></div>
 
@@ -405,7 +390,6 @@
         </div>
       </div>
 
-      <!-- 分頁 2: 外觀商店 -->
       <div id="shopTab" class="tab-page">
         <div style="font-size:12px; color:#ffeb3b; margin-bottom:8px;">可用雲端 XP：<b id="shopXpTxt">0</b></div>
         <div style="font-size:11px; color:#94a3b8; text-align:left; margin-bottom:5px;">音符造型</div>
@@ -414,7 +398,6 @@
         <div class="shop-grid" id="shopThemesGrid"></div>
       </div>
 
-      <!-- 分頁 3: 設定與自訂分享 -->
       <div id="setTab" class="tab-page">
         <div class="settings-box">
           <div class="set-item">
@@ -430,10 +413,17 @@
         <div class="import-box">
           <div class="import-row">
             <span id="customSongStatus">🎶 匯入本機音樂 (MP3/WAV) 自動打點</span>
-            <label class="import-btn">
-              選擇音檔
-              <input type="file" id="audioFileInput" accept="audio/*" style="display:none;" />
-            </label>
+            <div style="display:flex; gap:4px; align-items:center;">
+              <select id="autoDensitySel" style="background:#0f172a; color:#e9d5ff; border:1px solid rgba(168,85,247,0.5); border-radius:6px; padding:3px 5px; font-size:10.5px;">
+                <option value="easy">簡單</option>
+                <option value="normal" selected>標準</option>
+                <option value="hard">密集</option>
+              </select>
+              <label class="import-btn">
+                選擇音檔
+                <input type="file" id="audioFileInput" accept="audio/*" style="display:none;" />
+              </label>
+            </div>
           </div>
           <div class="share-row">
             <input id="shareCodeInput" placeholder="貼上譜面分享碼..." />
@@ -465,8 +455,7 @@
   </div>
 
   <script>
-    // PWA inline manifest
-    const manifestData = { name: "霓虹節拍 SEKAI V5", short_name: "SEKAI V5", start_url: ".", display: "standalone", background_color: "#060913", theme_color: "#00ffff" };
+    const manifestData = { name: "霓虹節拍 SEKAI V6", short_name: "SEKAI V6", start_url: ".", display: "standalone", background_color: "#060913", theme_color: "#00ffff" };
     document.getElementById('pwaManifest').setAttribute('href', URL.createObjectURL(new Blob([JSON.stringify(manifestData)], { type: 'application/json' })));
 
     const FIREBASE_URL = 'https://gun-game-ff6a6-default-rtdb.firebaseio.com';
@@ -475,7 +464,6 @@
     const LANE_LABELS = ['D', 'F', 'J', 'K'];
     const MAX_PLAYERS = 4;
 
-    // 分頁切換
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -486,7 +474,6 @@
       });
     });
 
-    // 雲端帳號與 XP
     const params = new URLSearchParams(window.location.search);
     const cloudUser = (params.get('user') || localStorage.getItem('hub_user') || '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
     const myDisplayName = cloudUser || ('玩家' + Math.floor(100 + Math.random() * 900));
@@ -501,7 +488,6 @@
       document.getElementById('cloudBadge').textContent = `訪客：${myDisplayName}（本機 XP 可用於商店）`;
     }
 
-    // 外觀商店資料
     const NOTE_SKINS = [
       { id: 'bar', name: '經典霓虹條', cost: 0 },
       { id: 'diamond', name: '菱形水晶', cost: 120 },
@@ -522,16 +508,14 @@
     function renderShop() {
       document.getElementById('shopXpTxt').textContent = myCloudXp;
       document.getElementById('shopNotesGrid').innerHTML = NOTE_SKINS.map(s => {
-        const owned = ownedNotes.includes(s.id);
-        const eq = activeNoteSkin === s.id;
+        const owned = ownedNotes.includes(s.id), eq = activeNoteSkin === s.id;
         return `<div class="shop-card ${eq ? 'equipped' : ''}">
           <b>${s.name}</b><span style="color:#ffeb3b;">${owned ? '已擁有' : `${s.cost} XP`}</span>
           <button class="${eq ? 'eq' : (owned ? 'owned' : '')}" onclick="window.__buyNote('${s.id}',${s.cost})">${eq ? '使用中' : (owned ? '裝備' : '兌換')}</button>
         </div>`;
       }).join('');
       document.getElementById('shopThemesGrid').innerHTML = THEME_SKINS.map(s => {
-        const owned = ownedThemes.includes(s.id);
-        const eq = activeThemeSkin === s.id;
+        const owned = ownedThemes.includes(s.id), eq = activeThemeSkin === s.id;
         return `<div class="shop-card ${eq ? 'equipped' : ''}">
           <b style="color:${s.col};">${s.name}</b><span style="color:#ffeb3b;">${owned ? '已擁有' : `${s.cost} XP`}</span>
           <button class="${eq ? 'eq' : (owned ? 'owned' : '')}" onclick="window.__buyTheme('${s.id}',${s.cost})">${eq ? '使用中' : (owned ? '裝備' : '兌換')}</button>
@@ -559,7 +543,6 @@
       renderShop();
     };
 
-    // 挑戰模式開關
     let modHp = false, modSudden = false, modHidden = false;
     function bindMod(id, getter, setter) {
       const el = document.getElementById(id);
@@ -569,7 +552,6 @@
     bindMod('modSudden', () => modSudden, v => modSudden = v);
     bindMod('modHidden', () => modHidden, v => modHidden = v);
 
-    // 流速與判定偏移
     let noteSpeed = Number(localStorage.getItem('rhythm_speed') || 1.0);
     let judgeOffsetMs = Number(localStorage.getItem('rhythm_offset') || 0);
     const speedSlider = document.getElementById('speedSlider'), offsetSlider = document.getElementById('offsetSlider');
@@ -579,7 +561,7 @@
     speedSlider.addEventListener('input', () => { noteSpeed = Number(speedSlider.value); document.getElementById('speedVal').textContent = `${noteSpeed.toFixed(1)}×`; localStorage.setItem('rhythm_speed', noteSpeed); });
     offsetSlider.addEventListener('input', () => { judgeOffsetMs = Number(offsetSlider.value); document.getElementById('offsetVal').textContent = `${judgeOffsetMs}ms`; localStorage.setItem('rhythm_offset', judgeOffsetMs); });
 
-    // ========= 內建 10 首曲目 =========
+    // 內建 14 首曲目（含 Never Gonna Give You Up 四種難度）
     const SONGS = [
       { id: 'neon_dawn', title: 'Neon Dawn', diff: 'EASY', diffCls: '', bpm: 108, duration: 46, pattern: 'easy', notes: [261.6, 329.6, 392.0, 493.9] },
       { id: 'starlight_cruise', title: 'Starlight Cruise', diff: 'EASY', diffCls: '', bpm: 116, duration: 48, pattern: 'easy', notes: [293.7, 370.0, 440.0, 587.3] },
@@ -590,10 +572,27 @@
       { id: 'sekai_overdrive', title: 'SEKAI Overdrive', diff: 'HARD', diffCls: 'hard', bpm: 152, duration: 56, pattern: 'hard', notes: [329.6, 392.0, 493.9, 659.3] },
       { id: 'hyper_nova', title: 'Hyper Nova', diff: 'HARD', diffCls: 'hard', bpm: 162, duration: 58, pattern: 'hard', notes: [277.2, 349.2, 415.3, 554.4] },
       { id: 'crimson_protocol', title: 'Crimson Protocol', diff: 'HARD', diffCls: 'hard', bpm: 170, duration: 58, pattern: 'hard', notes: [311.1, 370.0, 466.2, 622.3] },
-      { id: 'zero_singularity', title: 'Zero Singularity', diff: 'MASTER', diffCls: 'master', bpm: 184, duration: 60, pattern: 'master', notes: [392.0, 466.2, 587.3, 784.0] }
+      { id: 'zero_singularity', title: 'Zero Singularity', diff: 'MASTER', diffCls: 'master', bpm: 184, duration: 60, pattern: 'master', notes: [392.0, 466.2, 587.3, 784.0] },
+      { id: 'nggyu_easy', title: 'Never Gonna Give You Up', diff: 'EASY', diffCls: '', bpm: 113, duration: 60, pattern: 'easy', notes: [233.1, 293.7, 349.2, 466.2] },
+      { id: 'nggyu_normal', title: 'Never Gonna Give You Up', diff: 'NORMAL', diffCls: 'normal', bpm: 113, duration: 60, pattern: 'normal', notes: [233.1, 293.7, 349.2, 466.2] },
+      { id: 'nggyu_hard', title: 'Never Gonna Give You Up', diff: 'HARD', diffCls: 'hard', bpm: 113, duration: 60, pattern: 'hard', notes: [233.1, 293.7, 349.2, 466.2] },
+      { id: 'nggyu_master', title: 'Never Gonna Give You Up', diff: 'MASTER', diffCls: 'master', bpm: 113, duration: 60, pattern: 'master', notes: [233.1, 293.7, 349.2, 466.2] }
     ];
     let selectedSong = SONGS[0];
     let customAudioBuffer = null, customAudioSource = null;
+
+    function upsertCustomSong(meta) {
+      if (!meta || !meta.id || !meta.isCustom) return null;
+      let s = SONGS.find(x => x.id === meta.id);
+      if (!s) {
+        s = { id: meta.id, title: meta.title || 'Custom', diff: 'CUSTOM', diffCls: 'custom', bpm: meta.bpm || 128, duration: meta.duration || 50, pattern: 'custom', notes: [261.6, 329.6, 392.0, 493.9], isCustom: true, customChart: meta.customChart || [] };
+        SONGS.push(s);
+        renderSongList();
+      } else if (meta.customChart && meta.customChart.length > 0 && (!s.customChart || s.customChart.length === 0)) {
+        s.customChart = meta.customChart;
+      }
+      return s;
+    }
 
     function getSongTitleById(id) {
       const s = SONGS.find(x => x.id === id);
@@ -616,12 +615,14 @@
           renderSongList();
           loadHubLeaderboard(selectedSong);
           if (activeRoom) {
+            const meta = selectedSong.isCustom ? { id: selectedSong.id, title: selectedSong.title, bpm: selectedSong.bpm, duration: selectedSong.duration, isCustom: true, customChart: selectedSong.customChart } : null;
             if (playersState[myPlayerId]) {
               playersState[myPlayerId].pickedSongId = selectedSong.id;
+              playersState[myPlayerId].pickedSongMeta = meta;
               playersState[myPlayerId].ready = false;
               syncReadyBtn();
             }
-            sendToAll({ type: 'pick', id: myPlayerId, songId: selectedSong.id, ready: false });
+            sendToAll({ type: 'pick', id: myPlayerId, songId: selectedSong.id, songMeta: meta, ready: false });
             renderRoomPlayers();
           }
         });
@@ -630,33 +631,65 @@
     }
     renderSongList();
 
-    // 自訂音樂匯入 & 譜面分享碼
+    // 智慧動態 RMS 能量自動打點
     document.getElementById('audioFileInput').addEventListener('change', async e => {
       const file = e.target.files[0]; if (!file) return;
       const st = document.getElementById('customSongStatus'); st.textContent = '解析音檔中...';
       try {
         const decoded = await getAudio().decodeAudioData(await file.arrayBuffer());
         customAudioBuffer = decoded;
-        const data = decoded.getChannelData(0), sr = decoded.sampleRate, win = Math.floor(sr * 0.05);
-        const peaks = [];
+        const data = decoded.getChannelData(0), sr = decoded.sampleRate;
+        const win = Math.floor(sr * 0.04);
+        const energies = [];
         for (let i = 0; i < data.length - win; i += win) {
-          let sum = 0; for (let j = 0; j < win; j += 8) sum += Math.abs(data[i + j]);
-          if (sum / (win / 8) > 0.22) peaks.push(i / sr);
+          let sum = 0;
+          for (let j = 0; j < win; j += 4) { const v = data[i + j]; sum += v * v; }
+          energies.push(Math.sqrt(sum / (win / 4)));
         }
-        const customChart = []; let lastT = 1.5;
-        for (let i = 0; i < peaks.length; i++) {
-          if (peaks[i] - lastT >= 0.34 && peaks[i] < decoded.duration - 2) {
-            customChart.push({ time: Number(peaks[i].toFixed(3)), lane: i % 4, type: (i % 7 === 0 ? 'flick' : 'tap'), dur: 0 });
-            lastT = peaks[i];
+        const avgEnergy = energies.reduce((a, b) => a + b, 0) / (energies.length || 1);
+        const density = document.getElementById('autoDensitySel')?.value || 'normal';
+        const mult = density === 'easy' ? 1.28 : (density === 'hard' ? 0.92 : 1.08);
+        const minGap = density === 'easy' ? 0.34 : (density === 'hard' ? 0.17 : 0.23);
+        const threshold = Math.max(0.03, avgEnergy * mult);
+
+        const customChart = [];
+        let lastT = 1.2, lastLane = -1;
+        for (let i = 1; i < energies.length - 1; i++) {
+          const t = (i * win) / sr;
+          if (t < 1.2 || t > decoded.duration - 1.8) continue;
+          const eCur = energies[i];
+          const isLocalPeak = eCur >= energies[i - 1] && eCur >= energies[i + 1];
+          if (eCur > threshold && isLocalPeak && (t - lastT >= minGap)) {
+            let lane = (customChart.length + Math.floor(eCur * 17)) % 4;
+            if (lane === lastLane) lane = (lane + 1) % 4;
+            lastLane = lane;
+            const isStrong = eCur > avgEnergy * (mult + 0.35);
+            const type = (isStrong && customChart.length % 3 === 0) ? 'flick' : 'tap';
+            customChart.push({ time: Number(t.toFixed(3)), lane, type, dur: 0 });
+            if (density === 'hard' && isStrong && customChart.length % 5 === 0) {
+              customChart.push({ time: Number(t.toFixed(3)), lane: (lane + 2) % 4, type: 'tap', dur: 0 });
+            }
+            lastT = t;
           }
         }
         const cleanName = file.name.replace(/\.[^/.]+$/, '').slice(0, 18);
-        const songObj = { id: 'custom_' + Date.now(), title: cleanName, diff: 'CUSTOM', diffCls: 'custom', bpm: 120, duration: decoded.duration, pattern: 'custom', notes: [261.6, 329.6, 392.0, 493.9], isCustom: true, customChart };
+        const songObj = { id: 'custom_' + Date.now(), title: cleanName, diff: 'CUSTOM', diffCls: 'custom', bpm: 128, duration: decoded.duration, pattern: 'custom', notes: [261.6, 329.6, 392.0, 493.9], isCustom: true, customChart };
         const idx = SONGS.findIndex(s => s.isCustom);
         if (idx >= 0) SONGS[idx] = songObj; else SONGS.push(songObj);
         selectedSong = songObj;
-        st.textContent = `✅ 已匯入：${cleanName}（${customChart.length} 顆）`;
+        st.textContent = `✅ 已匯入：${cleanName}（${customChart.length} 顆 / ${density}）`;
         renderSongList();
+        if (activeRoom) {
+          const meta = { id: songObj.id, title: songObj.title, bpm: songObj.bpm, duration: songObj.duration, isCustom: true, customChart: songObj.customChart };
+          if (playersState[myPlayerId]) {
+            playersState[myPlayerId].pickedSongId = songObj.id;
+            playersState[myPlayerId].pickedSongMeta = meta;
+            playersState[myPlayerId].ready = false;
+            syncReadyBtn();
+          }
+          sendToAll({ type: 'pick', id: myPlayerId, songId: songObj.id, songMeta: meta, ready: false });
+          renderRoomPlayers();
+        }
       } catch { st.textContent = '⚠ 音檔解析失敗'; }
     });
 
@@ -676,7 +709,6 @@
       } catch { document.getElementById('customSongStatus').textContent = '⚠ 分享碼格式錯誤'; }
     });
 
-    // 總站單曲 Top 5 排行榜
     async function loadHubLeaderboard(song) {
       const box = document.getElementById('hrRows');
       if (song.isCustom) { box.innerHTML = '自訂/分享曲目不計入雲端總榜'; return; }
@@ -696,7 +728,7 @@
         raw = song.customChart.map(n => ({ ...n }));
       } else {
         const beat = 60 / song.bpm;
-        let beatPos = 4; // 從第 4 拍準時開始（與節拍器 100% 同步）
+        let beatPos = 4;
         let step = 0;
         const maxBeat = Math.floor((song.duration - 2.0) / beat);
         while (beatPos < maxBeat) {
@@ -705,7 +737,7 @@
           if (song.pattern === 'easy') {
             if (step % 8 === 7) raw.push({ time: t, lane, type: 'hold', dur: beat * 1.0 });
             else raw.push({ time: t, lane, type: step % 4 === 3 ? 'flick' : 'tap', dur: 0 });
-            beatPos += 1; // 四分音符（每拍 1 顆）
+            beatPos += 1;
           } else if (song.pattern === 'normal') {
             if (step % 8 === 6) {
               raw.push({ time: t, lane, type: 'hold', dur: beat * 1.0 });
@@ -713,7 +745,7 @@
             } else {
               raw.push({ time: t, lane, type: step % 4 === 3 ? 'flick' : 'tap', dur: 0 });
               if (step % 6 === 0) raw.push({ time: t, lane: (lane + 2) % 4, type: 'tap', dur: 0 });
-              beatPos += (step % 4 === 1 || step % 4 === 2) ? 0.5 : 1; // 混合四分與八分音符
+              beatPos += (step % 4 === 1 || step % 4 === 2) ? 0.5 : 1;
             }
           } else if (song.pattern === 'hard') {
             if (step % 8 === 0) {
@@ -724,9 +756,8 @@
             } else {
               raw.push({ time: t, lane, type: step % 4 === 3 ? 'flick' : 'tap', dur: 0 });
             }
-            beatPos += 0.5; // 八分音符（每拍 2 顆）
+            beatPos += 0.5;
           } else {
-            // MASTER
             if (step % 8 === 0) {
               raw.push({ time: t, lane, type: 'flick', dur: 0 });
               raw.push({ time: t, lane: (lane + 1) % 4, type: 'tap', dur: 0 });
@@ -735,7 +766,7 @@
             } else {
               raw.push({ time: t, lane, type: step % 4 === 3 ? 'flick' : 'tap', dur: 0 });
             }
-            beatPos += (step % 4 === 2 || step % 4 === 3) ? 0.25 : 0.5; // 八分與十六分音符交替
+            beatPos += (step % 4 === 2 || step % 4 === 3) ? 0.25 : 0.5;
           }
           step++;
         }
@@ -743,7 +774,6 @@
       return raw.map((n, i) => ({ ...n, id: i, hit: false, missed: false, holding: false, holdTickAcc: 0 }));
     }
 
-    // Web Audio
     let audioCtx = null;
     function getAudio() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -754,7 +784,7 @@
     let beatPulse = 0;
     function playBeatSound(isKick, freq) {
       beatPulse = 1.0;
-      if (selectedSong.isCustom) return;
+      if (selectedSong.isCustom && customAudioBuffer) return;
       const ctx = getAudio(), now = ctx.currentTime;
       const osc = ctx.createOscillator(), gain = ctx.createGain();
       osc.type = isKick ? 'sine' : 'triangle';
@@ -776,7 +806,6 @@
       osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + 0.1);
     }
 
-    // 畫布與特效
     const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
     let W = canvas.width = window.innerWidth, H = canvas.height = window.innerHeight;
     window.addEventListener('resize', () => { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; });
@@ -828,9 +857,7 @@
     }
 
     function showJudge(text, color, popCombo = true, timingDiff = null) {
-      const wrap = document.getElementById('judgeWrap');
-      const el = document.getElementById('judgeTxt');
-      const elSub = document.getElementById('earlyLateTxt');
+      const wrap = document.getElementById('judgeWrap'), el = document.getElementById('judgeTxt'), elSub = document.getElementById('earlyLateTxt');
       el.textContent = text; el.style.color = color;
       if (timingDiff !== null && text !== 'PERFECT' && text !== 'MISS') {
         elSub.textContent = timingDiff < 0 ? 'FAST' : 'SLOW';
@@ -1004,7 +1031,6 @@
     document.getElementById('backLobbyBtn').addEventListener('click', () => { document.getElementById('resultModal').style.display = 'none'; if (isMp) { Object.values(playersState).forEach(p => { p.ready = false; }); syncReadyBtn(); renderRoomPlayers(); } document.getElementById('lobby').style.display = 'flex'; });
     document.getElementById('exitPlayBtn').addEventListener('click', () => { isPlaying = false; stopCustomAudio(); document.getElementById('hud').style.display = 'none'; document.getElementById('lobby').style.display = 'flex'; });
 
-    // ========= 加權輪盤抽選動畫 =========
     function spinRoulette(candidates, winnerIdx, onDone) {
       const modal = document.getElementById('rouletteModal'), rCanvas = document.getElementById('rouletteCanvas'), rCtx = rCanvas.getContext('2d');
       const statusEl = document.getElementById('rouletteStatus'), resEl = document.getElementById('rouletteResult');
@@ -1035,12 +1061,11 @@
         rCtx.beginPath(); rCtx.arc(0, 0, 24, 0, Math.PI * 2); rCtx.fillStyle = '#060913'; rCtx.fill(); rCtx.strokeStyle = '#ffeb3b'; rCtx.lineWidth = 3; rCtx.stroke();
         rCtx.restore();
         if (t < 1) requestAnimationFrame(frame);
-        else { const w = candidates[winnerIdx]; statusEl.textContent = '🎉 抽選結果！'; resEl.textContent = `${w.name} 選的「${getSongTitleById(w.songId)}」`; setTimeout(onDone, 1400); }
+        else { const w = candidates[winnerIdx]; statusEl.textContent = '🎉 抽選結果！'; resEl.textContent = `${w.name} 選的「${getSongTitleById(s.songId)}」`; setTimeout(onDone, 1400); }
       }
       requestAnimationFrame(frame);
     }
 
-    // ========= 最多 4 人連線系統 + 貼圖訊息 + 保底加權 =========
     let peer = null, isHost = false, activeRoom = '', hostConn = null;
     const guestConns = {}, myPlayerId = 'p_' + Math.random().toString(36).slice(2, 8);
     let playersState = {};
@@ -1048,7 +1073,7 @@
 
     function initSelfState(hostFlag) {
       playersState = {};
-      playersState[myPlayerId] = { name: myDisplayName, isHost: hostFlag, pickedSongId: selectedSong.id, ready: false, offline: false, loseStreak: 0, score: 0, combo: 0, maxCombo: 0, acc: '0.0', rank: '-', finished: false };
+      playersState[myPlayerId] = { name: myDisplayName, isHost: hostFlag, pickedSongId: selectedSong.id, pickedSongMeta: null, ready: false, offline: false, loseStreak: 0, score: 0, combo: 0, maxCombo: 0, acc: '0.0', rank: '-', finished: false };
     }
     function syncReadyBtn() {
       const me = playersState[myPlayerId];
@@ -1093,7 +1118,6 @@
     }
     function syncPlayersRosterToGuests() { if (isHost) sendToAll({ type: 'roster', players: playersState }); }
 
-    // 快捷貼圖訊息
     document.querySelectorAll('.emote-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const text = `${myDisplayName}：${btn.dataset.msg}`;
@@ -1110,18 +1134,24 @@
       const totalW = candidates.reduce((s, c) => s + c.weight, 0);
       let r = Math.random() * totalW, winnerIdx = 0;
       for (let i = 0; i < candidates.length; i++) { r -= candidates[i].weight; if (r <= 0) { winnerIdx = i; break; } }
-      // 更新連敗加權
       online.forEach(([id, p], i) => { p.loseStreak = (i === winnerIdx) ? 0 : (p.loseStreak || 0) + 1; });
+      const winnerPlayer = online[winnerIdx][1];
       const winnerSongId = candidates[winnerIdx].songId;
-      sendToAll({ type: 'roulette', candidates, winnerIdx, songId: winnerSongId });
+      const winnerSongMeta = winnerPlayer.pickedSongMeta || null;
+      sendToAll({ type: 'roulette', candidates, winnerIdx, songId: winnerSongId, songMeta: winnerSongMeta });
       syncPlayersRosterToGuests();
-      spinRoulette(candidates, winnerIdx, () => { selectedSong = SONGS.find(s => s.id === winnerSongId) || SONGS[0]; startSong(true); });
+      spinRoulette(candidates, winnerIdx, () => {
+        if (winnerSongMeta) upsertCustomSong(winnerSongMeta);
+        selectedSong = SONGS.find(s => s.id === winnerSongId) || SONGS[0];
+        startSong(true);
+      });
     }
 
     readyBtn.addEventListener('click', () => {
       const me = playersState[myPlayerId]; if (!me) return;
-      me.ready = !me.ready; me.pickedSongId = selectedSong.id; syncReadyBtn(); renderRoomPlayers();
-      sendToAll({ type: 'pick', id: myPlayerId, songId: selectedSong.id, ready: me.ready });
+      const meta = selectedSong.isCustom ? { id: selectedSong.id, title: selectedSong.title, bpm: selectedSong.bpm, duration: selectedSong.duration, isCustom: true, customChart: selectedSong.customChart } : null;
+      me.ready = !me.ready; me.pickedSongId = selectedSong.id; me.pickedSongMeta = meta; syncReadyBtn(); renderRoomPlayers();
+      sendToAll({ type: 'pick', id: myPlayerId, songId: selectedSong.id, songMeta: meta, ready: me.ready });
       if (isHost) { syncPlayersRosterToGuests(); checkAllReadyAndSpin(); }
     });
 
@@ -1129,13 +1159,13 @@
       if (msg.type === 'join' && isHost) {
         const onlineCount = Object.values(playersState).filter(p => !p.offline).length;
         if (onlineCount >= MAX_PLAYERS) { fromConn.send({ type: 'full' }); setTimeout(() => fromConn.close(), 200); return; }
-        playersState[msg.id] = { name: msg.name, isHost: false, pickedSongId: msg.songId || selectedSong.id, ready: false, offline: false, loseStreak: 0, score: 0, combo: 0, maxCombo: 0, acc: '0.0', rank: '-', finished: false };
+        playersState[msg.id] = { name: msg.name, isHost: false, pickedSongId: msg.songId || selectedSong.id, pickedSongMeta: null, ready: false, offline: false, loseStreak: 0, score: 0, combo: 0, maxCombo: 0, acc: '0.0', rank: '-', finished: false };
         guestConns[msg.id] = fromConn; syncPlayersRosterToGuests(); renderRoomPlayers();
         statusMsg.innerHTML = `房號 <b style="color:#00ffff;">${activeRoom}</b> — 目前 ${onlineCount + 1}/${MAX_PLAYERS} 人`;
       } else if (msg.type === 'roster' && !isHost) { playersState = msg.players || {}; renderRoomPlayers(); renderRivalCombos(); }
-      else if (msg.type === 'pick') { if (playersState[msg.id]) { playersState[msg.id].pickedSongId = msg.songId; playersState[msg.id].ready = msg.ready; } if (isHost) { syncPlayersRosterToGuests(); checkAllReadyAndSpin(); } renderRoomPlayers(); }
+      else if (msg.type === 'pick') { if (msg.songMeta) upsertCustomSong(msg.songMeta); if (playersState[msg.id]) { playersState[msg.id].pickedSongId = msg.songId; playersState[msg.id].pickedSongMeta = msg.songMeta || null; playersState[msg.id].ready = msg.ready; } if (isHost) { syncPlayersRosterToGuests(); checkAllReadyAndSpin(); } renderRoomPlayers(); }
       else if (msg.type === 'chat') { document.getElementById('roomChatLog').textContent = msg.text; if (isHost) sendToAll(msg); }
-      else if (msg.type === 'roulette') { spinRoulette(msg.candidates, msg.winnerIdx, () => { selectedSong = SONGS.find(s => s.id === msg.songId) || SONGS[0]; startSong(true); }); }
+      else if (msg.type === 'roulette') { if (msg.songMeta) upsertCustomSong(msg.songMeta); spinRoulette(msg.candidates, msg.winnerIdx, () => { if (msg.songMeta) upsertCustomSong(msg.songMeta); selectedSong = SONGS.find(s => s.id === msg.songId) || SONGS[0]; startSong(true); }); }
       else if (msg.type === 'full') { statusMsg.textContent = '房間已滿（最多 4 人）！'; resetPeer(); }
       else if (msg.type === 'state') { if (playersState[msg.id]) { playersState[msg.id].score = msg.score; playersState[msg.id].combo = msg.combo; playersState[msg.id].maxCombo = msg.maxCombo; } if (isHost) sendToAll(msg); updateTeamFever(); renderRivalCombos(); }
       else if (msg.type === 'result') { if (playersState[msg.id]) Object.assign(playersState[msg.id], { score: msg.score, maxCombo: msg.maxCombo, acc: msg.acc, rank: msg.rank, finished: true }); if (isHost) sendToAll(msg); if (document.getElementById('resultModal').style.display === 'flex') renderLeaderboard(); }
@@ -1170,7 +1200,6 @@
     const autoRoom = (params.get('room') || '').trim();
     if (/^\d{4}$/.test(autoRoom)) window.addEventListener('load', () => { document.getElementById('joinId').value = autoRoom; setTimeout(() => document.getElementById('joinBtn').click(), 800); });
 
-    // 跨站好友邀請
     const invBtn = document.getElementById('hubInvBtn'), invPanel = document.getElementById('hubInvPanel'), toastBox = document.getElementById('hubInvToastBox');
     if (cloudUser) {
       invBtn.style.display = 'inline-block';
@@ -1197,7 +1226,6 @@
       pollInv(); setInterval(pollInv, 6000);
     }
 
-    // ========= 主渲染迴圈 =========
     function draw(nowMs) {
       requestAnimationFrame(draw);
       const dtFrame = Math.min(0.08, Math.max(0.001, (nowMs - lastFrameTime) / 1000));
@@ -1215,7 +1243,6 @@
 
       if (!isPlaying) return;
 
-      // 兩側簡約音頻視覺條
       ctx.fillStyle = themeCol; ctx.globalAlpha = 0.2;
       for (let i = 0; i < visBars.length; i++) {
         const target = beatPulse * (0.25 + 0.6 * Math.abs(Math.sin(nowMs * 0.005 + i)));
@@ -1280,7 +1307,6 @@
         if (prog >= 0 && prog <= 1.12) visibleNotes.push({ n, prog });
       }
 
-      // 雙押連線
       ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 2;
       for (let i = 0; i < visibleNotes.length; i++) {
         for (let j = i + 1; j < visibleNotes.length; j++) {
