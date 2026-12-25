@@ -1,5 +1,5 @@
-import { FIREBASE_URL, GAME_URLS, LANE_KEYS, LANE_LABELS, MAX_PLAYERS, NOTE_SKINS, THEME_SKINS, SONGS } from './config.js';
-import { getAudio, stopCustomAudio, setCustomAudioSource, stopTrackAudio, playTrackAudio, playBeatSound, playHitSfx } from './audio.js';
+import { FIREBASE_URL, GAME_URLS, LANE_KEYS, LANE_LABELS, MAX_PLAYERS, NOTE_SKINS, THEME_SKINS, SONGS } from './config.js?v=2';
+import { getAudio, stopCustomAudio, setCustomAudioSource, stopTrackAudio, playTrackAudio, playBeatSound, playHitSfx } from './audio.js?v=2';
 
 const manifestData = { name: "霓虹節拍 SEKAI V6", short_name: "SEKAI V6", start_url: ".", display: "standalone", background_color: "#060913", theme_color: "#00ffff" };
 document.getElementById('pwaManifest').setAttribute('href', URL.createObjectURL(new Blob([JSON.stringify(manifestData)], { type: 'application/json' })));
