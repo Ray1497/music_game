@@ -37,5 +37,9 @@ export const SONGS = [
   { id: 'nggyu_easy', title: 'Never Gonna Give You Up', diff: 'EASY', diffCls: '', bpm: 113, duration: 212, pattern: 'easy', notes: [233.1, 293.7, 349.2, 466.2], audio: 'audio/nggyu.mp3' },
   { id: 'nggyu_normal', title: 'Never Gonna Give You Up', diff: 'NORMAL', diffCls: 'normal', bpm: 113, duration: 212, pattern: 'normal', notes: [233.1, 293.7, 349.2, 466.2], audio: 'audio/nggyu.mp3' },
   { id: 'nggyu_hard', title: 'Never Gonna Give You Up', diff: 'HARD', diffCls: 'hard', bpm: 113, duration: 212, pattern: 'hard', notes: [233.1, 293.7, 349.2, 466.2], audio: 'audio/nggyu.mp3' },
-  { id: 'nggyu_master', title: 'Never Gonna Give You Up', diff: 'MASTER', diffCls: 'master', bpm: 113, duration: 212, pattern: 'master', notes: [233.1, 293.7, 349.2, 466.2], audio: 'audio/nggyu.mp3' }
+  { id: 'nggyu_master', title: 'Never Gonna Give You Up', diff: 'MASTER', diffCls: 'master', bpm: 113, duration: 212, pattern: 'master', notes: [233.1, 293.7, 349.2, 466.2], audio: 'audio/nggyu.mp3' },
+  { id: 'gurenge_easy', title: '紅蓮華 (LiSA)', diff: 'EASY', diffCls: '', bpm: 135, duration: 89, pattern: 'easy', notes: [293.7, 349.2, 440.0, 523.3], audio: 'audio/gurenge.mp3' },
+  { id: 'gurenge_normal', title: '紅蓮華 (LiSA)', diff: 'NORMAL', diffCls: 'normal', bpm: 135, duration: 89, pattern: 'normal', notes: [293.7, 349.2, 440.0, 523.3], audio: 'audio/gurenge.mp3' },
+  { id: 'gurenge_hard', title: '紅蓮華 (LiSA)', diff: 'HARD', diffCls: 'hard', bpm: 135, duration: 89, pattern: 'hard', notes: [293.7, 349.2, 440.0, 523.3], audio: 'audio/gurenge.mp3' },
+  { id: 'gurenge_master', title: '紅蓮華 (LiSA)', diff: 'MASTER', diffCls: 'master', bpm: 135, duration: 89, pattern: 'master', notes: [293.7, 349.2, 440.0, 523.3], audio: 'audio/gurenge.mp3' }
 ];
